@@ -1,11 +1,20 @@
 export async function graphql(token, query, variables) {
   for (let attempt = 0; ; attempt++) {
-    const res = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: { authorization: `bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ query, variables }),
-    });
-    const text = await res.text();
+    let res;
+    let text;
+    try {
+      res = await fetch('https://api.github.com/graphql', {
+        method: 'POST',
+        headers: { authorization: `bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ query, variables }),
+      });
+      text = await res.text();
+    } catch (error) {
+      if (error?.cause?.code !== 'UND_ERR_SOCKET' || attempt >= 2) throw error;
+      console.warn('GraphQL : connexion interrompue, nouvelle tentative.');
+      await new Promise((resolve) => setTimeout(resolve, 1000 * 2 ** attempt));
+      continue;
+    }
     let json;
     try {
       json = JSON.parse(text);
