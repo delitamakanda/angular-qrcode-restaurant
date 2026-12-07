@@ -11,6 +11,26 @@
   border-radius: var(--radius-control);
 }
 
+@media (hover: hover) {
+  .app-header__link:hover {
+    background: var(--hover-overlay);
+  }
+}
+
+.app-header__link:active {
+  background: var(--press-overlay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-header__link {
+    transition: transform var(--press-duration) ease-out;
+  }
+
+  .app-header__link:active {
+    transform: scale(var(--press-scale));
+  }
+}
+
 .app-header__link:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;

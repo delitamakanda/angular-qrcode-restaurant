@@ -116,6 +116,13 @@ tui-dialog[data-appearance='bottom-sheet'] {
   --motion-duration-base: 200ms;
   --motion-dialog-duration: 250ms;
   --motion-ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Hover/press feedback shared by the custom interactive elements (Taiga buttons keep their own). */
+  --press-scale: 0.97;
+  --press-duration: 100ms;
+  --hover-overlay: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --press-overlay: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  --hover-shadow: 0 6px 16px rgb(0 0 0 / 14%);
 }
 
 @media (prefers-reduced-motion: reduce) {

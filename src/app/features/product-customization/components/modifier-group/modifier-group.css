@@ -60,6 +60,36 @@
   font-weight: 600;
 }
 
+@media (hover: hover) {
+  .modifier-group__option:not(.modifier-group__option--disabled):hover {
+    background: color-mix(in srgb, var(--color-ink) 6%, var(--color-surface));
+    border-color: var(--color-ink-muted);
+  }
+
+  .modifier-group__option--selected:not(.modifier-group__option--disabled):hover {
+    background: color-mix(in srgb, var(--color-brand-600) 16%, var(--color-surface));
+    border-color: var(--color-brand-600);
+  }
+}
+
+.modifier-group__option:not(.modifier-group__option--disabled):active {
+  background: color-mix(in srgb, var(--color-ink) 12%, var(--color-surface));
+}
+
+.modifier-group__option--selected:not(.modifier-group__option--disabled):active {
+  background: color-mix(in srgb, var(--color-brand-600) 22%, var(--color-surface));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modifier-group__option {
+    transition: transform var(--press-duration) ease-out;
+  }
+
+  .modifier-group__option:not(.modifier-group__option--disabled):active {
+    transform: scale(var(--press-scale));
+  }
+}
+
 .modifier-group__option:has(.modifier-group__input:focus-visible) {
   outline: 2px solid var(--color-brand-600);
   outline-offset: 2px;
@@ -112,6 +142,16 @@
   color: var(--color-ink);
   text-decoration: underline;
   cursor: pointer;
+}
+
+@media (hover: hover) {
+  .modifier-group__clear:hover {
+    background: var(--hover-overlay);
+  }
+}
+
+.modifier-group__clear:active {
+  background: var(--press-overlay);
 }
 
 .modifier-group__clear:focus-visible {
