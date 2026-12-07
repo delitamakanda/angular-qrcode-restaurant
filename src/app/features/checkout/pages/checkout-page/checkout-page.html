@@ -2,27 +2,10 @@
   <h1>Checkout</h1>
 
   <form id="checkout-form" [formGroup]="checkoutForm" (ngSubmit)="submitForm()">
-    <div class="checkout-page__field">
-      <tui-textfield>
-        <label tuiLabel for="name">Name</label>
-        <input tuiInput type="text" id="name" autocomplete="name" formControlName="name" required />
-      </tui-textfield>
-      <tui-error formControlName="name" />
-    </div>
-
-    <div class="checkout-page__field">
-      <app-phone-input
-        formControlName="phone"
-        inputId="phone"
-        label="Phone number"
-        [required]="true"
-        [ariaInvalid]="phoneError() ? 'true' : 'false'"
-        [ariaDescribedby]="phoneError() ? 'phone-error' : null"
-      />
-      @if (phoneError(); as message) {
-        <p id="phone-error" class="checkout-page__error-text" role="alert">{{ message }}</p>
-      }
-    </div>
+    <app-checkout-customer-form
+      [nameControl]="checkoutForm.controls.name"
+      [phoneControl]="checkoutForm.controls.phone"
+    />
 
     <div class="checkout-page__field">
       <app-checkout-payment-methods formControlName="paymentMethod" />

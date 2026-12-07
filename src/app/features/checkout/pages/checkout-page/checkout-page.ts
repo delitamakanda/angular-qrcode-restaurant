@@ -11,16 +11,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map } from 'rxjs';
 import { normalizePhone, phoneValidator } from '@shared/validators/phone.validator';
-import {
-  TuiButton,
-  TuiError,
-  TuiLabel,
-  TuiTextfield,
-  TuiInput,
-  tuiValidationErrorsProvider,
-} from '@taiga-ui/core';
+import { TuiButton, tuiValidationErrorsProvider } from '@taiga-ui/core';
 import { CartSummary } from '../../../cart/components/cart-summary/cart-summary';
-import { PhoneInput } from '@shared/ui/forms/phone-input/phone-input';
+import { CheckoutCustomerForm } from '../../components/checkout-customer-form/checkout-customer-form';
 import { PaymentMode } from '../../../../core/models/checkout.model';
 import { CheckoutPaymentMethods } from '../../components/checkout-payment-methods/checkout-payment-methods';
 
@@ -30,15 +23,11 @@ const NOTE_MAX_LENGTH = 200;
   selector: 'app-checkout-page',
   imports: [
     ReactiveFormsModule,
-    PhoneInput,
+    CheckoutCustomerForm,
     CartSummary,
     CheckoutCoupon,
     CheckoutPaymentMethods,
     TuiButton,
-    TuiTextfield,
-    TuiLabel,
-    TuiError,
-    TuiInput,
   ],
   templateUrl: './checkout-page.html',
   styleUrl: './checkout-page.css',
@@ -106,24 +95,6 @@ export class CheckoutPage {
   protected removeCoupon(): void {
     this.cartStore.applyPromotion(null);
     this.couponError.set(null);
-  }
-
-  protected readonly phoneError = toSignal(
-    this.checkoutForm.controls.phone.events.pipe(map(() => this.getPhoneError())),
-    { initialValue: null },
-  );
-
-  private getPhoneError(): string | null {
-    const control = this.checkoutForm.controls.phone;
-    if (!control.touched) {
-      return null;
-    }
-    if (control.hasError('required')) {
-      return 'Phone number is required';
-    }
-    return control.hasError('invalidPhone')
-      ? 'Enter a valid phone number, e.g. +33606787045'
-      : null;
   }
 
   async submitForm(): Promise<void> {

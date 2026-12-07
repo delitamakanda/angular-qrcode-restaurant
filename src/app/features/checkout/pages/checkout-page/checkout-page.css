@@ -18,16 +18,6 @@ app-cart-summary {
   margin-block: 1rem;
 }
 
-.checkout-page__error-text {
-  margin: 0.25rem 0 0;
-  color: var(--color-danger);
-  font-size: 0.875rem;
-}
-
-.checkout-page__error-text::before {
-  content: '⚠ ';
-}
-
 .checkout-page__note {
   display: flex;
   flex-direction: column;
