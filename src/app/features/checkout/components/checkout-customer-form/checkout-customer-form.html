@@ -1,1 +1,28 @@
-<p>checkout-customer-form works!</p>
+<div class="checkout-customer-form__field">
+  <tui-textfield>
+    <label tuiLabel for="name">Name</label>
+    <input
+      tuiInput
+      type="text"
+      id="name"
+      autocomplete="name"
+      [formControl]="nameControl()"
+      required
+    />
+  </tui-textfield>
+  <tui-error [formControl]="nameControl()" />
+</div>
+
+<div class="checkout-customer-form__field">
+  <app-phone-input
+    [formControl]="phoneControl()"
+    inputId="phone"
+    label="Phone number"
+    [required]="true"
+    [ariaInvalid]="phoneError() ? 'true' : 'false'"
+    [ariaDescribedby]="phoneError() ? 'phone-error' : null"
+  />
+  @if (phoneError(); as message) {
+    <p id="phone-error" class="checkout-customer-form__error-text" role="alert">{{ message }}</p>
+  }
+</div>
