@@ -3,10 +3,8 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, takeWhile } from 'rxjs';
 import { OrderApiService } from '@app/core/api/order-api.service';
 import { APP_TOKEN_CONFIG } from '@app/core/config/app.token';
+import { MAX_POLL_BACKOFF_MS, POLL_INTERVAL_MS } from '@app/core/constants/timing.constants';
 import { Order } from '@app/core/models/order.model';
-
-export const POLL_INTERVAL_MS = 5_000;
-export const MAX_POLL_BACKOFF_MS = 30_000;
 
 const isTerminal = (order: Order): boolean =>
   order.status === 'completed' || order.status === 'cancelled';

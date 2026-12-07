@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { DEFAULT_STORE_ID } from '@app/core/constants/store.constants';
 import { TuiButton } from '@taiga-ui/core';
 import { AdminDashboardStore } from '@app/state/admin-dashboard.store';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
@@ -34,7 +35,7 @@ export class AdminDashboardPage {
   }
 
   protected load(): void {
-    const storeId = this.route.snapshot.paramMap.get('storeId') ?? 'demo';
+    const storeId = this.route.snapshot.paramMap.get('storeId') ?? DEFAULT_STORE_ID;
     this.store.load(storeId);
   }
 }

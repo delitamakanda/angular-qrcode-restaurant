@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { THEME_COLORS, THEME_STORAGE_KEY, ThemeStore } from './theme.store';
+import { THEME_STORAGE_KEY } from '@app/core/constants/storage.constants';
+import { THEME_COLORS, ThemeStore } from './theme.store';
 
 describe('ThemeStore', () => {
   let systemDark: boolean;
