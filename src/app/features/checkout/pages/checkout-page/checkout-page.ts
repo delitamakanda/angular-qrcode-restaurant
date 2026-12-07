@@ -4,6 +4,7 @@ import { CartStore } from '../../../../state/cart.store';
 import { CheckoutStore } from '../../../../state/checkout.store';
 import { ShopStore } from '../../../../state/shop.store';
 import { OrderHistoryStore } from '../../../../state/order-history.store';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { OrderApiService } from '../../../../core/api/order-api.service';
 import { PromotionApiService } from '../../../../core/api/promotion-api.service';
 import { CheckoutCoupon } from '../../components/checkout-coupon/checkout-coupon';
@@ -48,6 +49,7 @@ export class CheckoutPage {
   private readonly promotionApiService = inject(PromotionApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly notifications = inject(NotificationService);
 
   readonly checkoutForm = this.fb.nonNullable.group({
     name: ['', [Validators.required]],
@@ -82,6 +84,7 @@ export class CheckoutPage {
       );
       if (promotion) {
         this.cartStore.applyPromotion(promotion);
+        this.notifications.success(`Coupon ${promotion.code} applied`);
       } else {
         this.couponError.set('Invalid or expired coupon code');
       }
@@ -95,6 +98,7 @@ export class CheckoutPage {
   protected removeCoupon(): void {
     this.cartStore.applyPromotion(null);
     this.couponError.set(null);
+    this.notifications.info('Coupon removed');
   }
 
   async submitForm(): Promise<void> {
@@ -142,6 +146,7 @@ export class CheckoutPage {
       });
       this.cartStore.clearCart();
       this.checkoutStore.resetForm();
+      this.notifications.success(`Order ${order.order_number} placed`);
 
       await this.router.navigate(['../confirmation', order.id], {
         relativeTo: this.route,

@@ -15,15 +15,17 @@ const item = {
 describe('MenuItemCard', () => {
   const addToCart = vi.fn();
   const success = vi.fn();
+  const info = vi.fn();
 
   beforeEach(() => {
     addToCart.mockClear();
     success.mockClear();
+    info.mockClear();
     localStorage.clear();
     TestBed.configureTestingModule({
       providers: [
         { provide: CartStore, useValue: { addToCart } },
-        { provide: NotificationService, useValue: { success } },
+        { provide: NotificationService, useValue: { success, info } },
       ],
     });
   });
@@ -275,6 +277,18 @@ describe('MenuItemCard', () => {
       expect(favoriteButton(el)?.getAttribute('aria-pressed')).toBe('false');
       expect(emitted).toEqual([]);
       expect(addToCart).not.toHaveBeenCalled();
+    });
+
+    it('shows one toast per toggle, with the matching message', () => {
+      const el = create().nativeElement as HTMLElement;
+
+      favoriteButton(el)?.click();
+      expect(success).toHaveBeenCalledExactlyOnceWith('Added to favorites');
+      expect(info).not.toHaveBeenCalled();
+
+      favoriteButton(el)?.click();
+      expect(info).toHaveBeenCalledExactlyOnceWith('Removed from favorites');
+      expect(success).toHaveBeenCalledTimes(1);
     });
 
     it('is shared between cards of the same product', () => {

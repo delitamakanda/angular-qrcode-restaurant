@@ -56,9 +56,13 @@ test('checkout applies and removes a coupon, and sends it with the order', async
   await code.press('Enter');
   await expect(page).toHaveURL(/\/checkout$/);
   await expect(page.getByRole('status').filter({ hasText: 'WELCOME10 applied' })).toBeVisible();
+  await expect(
+    page.locator('tui-notification-alert', { hasText: 'Coupon WELCOME10 applied' }),
+  ).toBeVisible();
   expect(await parseTotal(page)).toBeCloseTo(initialTotal - 10, 2);
 
   await page.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.locator('tui-notification-alert', { hasText: 'Coupon removed' })).toBeVisible();
   await expect(code).toBeFocused();
   await expect(page.getByRole('status').filter({ hasText: 'WELCOME10 applied' })).toBeHidden();
   expect(await parseTotal(page)).toBe(initialTotal);
@@ -72,6 +76,9 @@ test('checkout applies and removes a coupon, and sends it with the order', async
   await page.getByRole('button', { name: 'Submit' }).click();
 
   await expect(page).toHaveURL(/\/confirmation\/e2e-order-coupon$/);
+  await expect(
+    page.locator('tui-notification-alert', { hasText: 'Order E2E-C placed' }),
+  ).toBeVisible();
   expect(sent?.coupon_code).toBe('WELCOME10');
   expect(sent?.discount).toBe(10);
   expect(sent?.total).toBeCloseTo(initialTotal - 10, 2);

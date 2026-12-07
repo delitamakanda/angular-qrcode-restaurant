@@ -3,6 +3,7 @@ import { MenuItem, ProductBadgeType } from '@app/core/models/menu-item.model';
 import { CurrencyFormatPipe } from '@app/shared/pipes/currency-format.pipe';
 import { ImgFallbackDirective } from '@shared/directives/img-fallback.directive';
 import { ProductBadge } from '@shared/ui/chips/product-badge/product-badge';
+import { NotificationService } from '@app/core/services/notification.service';
 import { FavoritesStore } from '@app/state/favorites.store';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
 
@@ -15,6 +16,7 @@ import { TuiButton, TuiIcon } from '@taiga-ui/core';
 })
 export class MenuItemCard {
   private readonly favorites = inject(FavoritesStore);
+  private readonly notifications = inject(NotificationService);
   readonly item = input.required<MenuItem>();
   /** Above-the-fold card: its image loads eagerly instead of lazily. */
   readonly priority = input(false);
@@ -37,7 +39,13 @@ export class MenuItemCard {
   readonly added = input(false);
 
   toggleFavorite(): void {
-    this.favorites.toggle(this.item().id);
+    const id = this.item().id;
+    this.favorites.toggle(id);
+    if (this.favorites.isFavorite(id)) {
+      this.notifications.success('Added to favorites');
+    } else {
+      this.notifications.info('Removed from favorites');
+    }
   }
 
   addToCart(): void {
