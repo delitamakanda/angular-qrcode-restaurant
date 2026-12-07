@@ -2,8 +2,9 @@ import { computed, signal } from '@angular/core';
 import { Promotion } from '@app/core/models/promotion.model';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { provideTaiga } from '@taiga-ui/core';
+import { NotificationService } from '@app/core/services/notification.service';
 import { OrderApiService } from '@app/core/api/order-api.service';
 import { PromotionApiService } from '@app/core/api/promotion-api.service';
 import { CartStore } from '@app/state/cart.store';
@@ -16,11 +17,15 @@ describe('CheckoutPage', () => {
   const createOrder = vi.fn();
   const navigate = vi.fn();
   const getActivePromotion = vi.fn();
+  const success = vi.fn();
+  const info = vi.fn();
 
   function render() {
     getActivePromotion.mockReset().mockReturnValue(of(null));
     createOrder.mockReset().mockReturnValue(of({ id: 'order-1' }));
     navigate.mockReset().mockResolvedValue(true);
+    success.mockReset();
+    info.mockReset();
     const appliedPromotion = signal<Promotion | null>(null);
     TestBed.configureTestingModule({
       imports: [CheckoutPage],
@@ -29,6 +34,7 @@ describe('CheckoutPage', () => {
         { provide: OrderApiService, useValue: { createOrder } },
         { provide: PromotionApiService, useValue: { getActivePromotion } },
         { provide: Router, useValue: { navigate } },
+        { provide: NotificationService, useValue: { success, info } },
         { provide: ActivatedRoute, useValue: {} },
         {
           provide: ShopStore,
@@ -264,6 +270,30 @@ describe('CheckoutPage', () => {
     expect(TestBed.inject(OrderHistoryStore).entries()[0].order).toEqual(created);
   });
 
+  it('shows a success toast with the order number once the order is created', async () => {
+    const fixture = render();
+    createOrder.mockReturnValue(of({ id: 'order-1', order_number: 'A007' }));
+    const el = fixture.nativeElement as HTMLElement;
+    setValue(el, '#name', 'Jane');
+    setValue(el, '#phone', '+33612345678');
+
+    await fixture.componentInstance.submitForm();
+
+    expect(success).toHaveBeenCalledExactlyOnceWith('Order A007 placed');
+  });
+
+  it('shows no success toast when createOrder fails', async () => {
+    const fixture = render();
+    createOrder.mockReturnValue(throwError(() => new Error('boom')));
+    const el = fixture.nativeElement as HTMLElement;
+    setValue(el, '#name', 'Jane');
+    setValue(el, '#phone', '+33612345678');
+
+    await expect(fixture.componentInstance.submitForm()).rejects.toThrow('boom');
+
+    expect(success).not.toHaveBeenCalled();
+  });
+
   it('records the created order in the order history', async () => {
     localStorage.clear();
     const fixture = render();
@@ -314,6 +344,7 @@ describe('CheckoutPage', () => {
       'WELCOME10 applied: −$10.00',
     );
     expect(TestBed.inject(CheckoutStore).couponCode()).toBe('WELCOME10');
+    expect(success).toHaveBeenCalledExactlyOnceWith('Coupon WELCOME10 applied');
 
     setValue(el, '#name', 'Jane');
     setValue(el, '#phone', '+33612345678');
@@ -334,6 +365,7 @@ describe('CheckoutPage', () => {
       'Invalid or expired coupon code',
     );
     expect(el.querySelector('#coupon-code')?.getAttribute('aria-invalid')).toBe('true');
+    expect(success).not.toHaveBeenCalled();
 
     setValue(el, '#name', 'Jane');
     setValue(el, '#phone', '+33612345678');
@@ -355,6 +387,7 @@ describe('CheckoutPage', () => {
 
     expect(TestBed.inject(CheckoutStore).couponCode()).toBeNull();
     expect(el.querySelector('#coupon-success')).toBeNull();
+    expect(info).toHaveBeenCalledExactlyOnceWith('Coupon removed');
   });
 
   it('defaults the payment method to cash and displays its label', () => {

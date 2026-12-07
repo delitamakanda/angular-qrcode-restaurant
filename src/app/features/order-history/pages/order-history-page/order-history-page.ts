@@ -14,6 +14,7 @@ import { TuiButton } from '@taiga-ui/core';
 import { Observable, catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { OrderApiService } from '@app/core/api/order-api.service';
 import { Order } from '@app/core/models/order.model';
+import { NotificationService } from '@app/core/services/notification.service';
 import { isNotFound } from '@app/core/utils/http-error.util';
 import { OrderHistoryEntry, OrderHistoryStore } from '@app/state/order-history.store';
 import { ShopStore } from '@app/state/shop.store';
@@ -54,6 +55,7 @@ export class OrderHistoryPage {
   private readonly orderApi = inject(OrderApiService);
   private readonly history = inject(OrderHistoryStore);
   private readonly shopStore = inject(ShopStore);
+  private readonly notifications = inject(NotificationService);
 
   private readonly attempt = signal(0);
   protected readonly confirmingClear = signal(false);
@@ -147,5 +149,6 @@ export class OrderHistoryPage {
   protected confirmClear(): void {
     this.history.clear();
     this.confirmingClear.set(false);
+    this.notifications.success('Order history cleared');
   }
 }

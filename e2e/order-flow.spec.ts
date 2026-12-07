@@ -57,7 +57,7 @@ test('customer can order a product in dine-in mode', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/store\/demo\/confirmation\/e2e-order-1$/);
   await expect(page.getByRole('heading', { name: 'Order Confirmed' })).toBeVisible();
-  await expect(page.getByText('E2E-1')).toBeVisible();
+  await expect(page.getByText('E2E-1', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Track My Order' })).toHaveAttribute(
     'href',
     '/store/demo/tracking/e2e-order-1',

@@ -5,6 +5,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { provideTaiga } from '@taiga-ui/core';
 import { routes } from '@app/app.routes';
+import { NotificationService } from '@app/core/services/notification.service';
 import { OrderApiService } from '@app/core/api/order-api.service';
 import { Order, OrderStatus } from '@app/core/models/order.model';
 import { OrderHistoryStore } from '@app/state/order-history.store';
@@ -33,6 +34,7 @@ const networkError = () => throwError(() => new HttpErrorResponse({ status: 0 })
 
 describe('OrderHistoryPage', () => {
   const getOrder = vi.fn();
+  const success = vi.fn();
 
   async function render(ids: string[], withLocalCopy: string[] = []) {
     localStorage.clear();
@@ -42,6 +44,7 @@ describe('OrderHistoryPage', () => {
         provideTaiga(),
         provideRouter([]),
         { provide: OrderApiService, useValue: { getOrder } },
+        { provide: NotificationService, useValue: { success } },
         { provide: ShopStore, useValue: { store: signal({ id: 'demo' }) } },
       ],
     });
@@ -64,7 +67,10 @@ describe('OrderHistoryPage', () => {
     return { fixture, el: fixture.nativeElement as HTMLElement, history };
   }
 
-  beforeEach(() => getOrder.mockReset());
+  beforeEach(() => {
+    getOrder.mockReset();
+    success.mockReset();
+  });
 
   it('shows the empty state with a link to the menu', async () => {
     const { el } = await render([]);
@@ -176,10 +182,12 @@ describe('OrderHistoryPage', () => {
     expect(el.querySelector('[role=alertdialog]')).not.toBeNull();
     click('Cancel');
     expect(history.entries().length).toBeGreaterThan(0);
+    expect(success).not.toHaveBeenCalled();
 
     click('Clear history');
     click('Clear');
     expect(history.entries()).toEqual([]);
+    expect(success).toHaveBeenCalledExactlyOnceWith('Order history cleared');
     expect(el.textContent).toContain('No orders yet');
   });
 
