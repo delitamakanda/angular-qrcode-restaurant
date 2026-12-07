@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ORDER_HISTORY_LIMIT, OrderHistoryEntry, OrderHistoryStore } from './order-history.store';
+import { ORDER_HISTORY_LIMIT } from '@app/core/constants/order.constants';
+import { OrderHistoryEntry, OrderHistoryStore } from './order-history.store';
 
 const KEY = 'cashier-order-history';
 
