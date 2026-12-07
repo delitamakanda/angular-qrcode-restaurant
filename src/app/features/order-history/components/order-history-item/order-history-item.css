@@ -11,6 +11,17 @@
   text-decoration: none;
 }
 
+@media (hover: hover) {
+  .order-history-item:hover {
+    background: color-mix(in srgb, var(--color-ink) 6%, var(--tui-background-base, #fff));
+    box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+  }
+}
+
+.order-history-item:active {
+  background: color-mix(in srgb, var(--color-ink) 12%, var(--tui-background-base, #fff));
+}
+
 .order-history-item:focus-visible {
   outline: 2px solid var(--tui-border-focus, currentColor);
   outline-offset: 2px;

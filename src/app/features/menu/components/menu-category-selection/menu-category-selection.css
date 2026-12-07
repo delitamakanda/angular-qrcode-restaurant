@@ -38,6 +38,45 @@
   font-weight: 600;
 }
 
+@media (hover: hover) {
+  .menu-category-selection__chip:not(.menu-category-selection__chip--active):hover {
+    background: color-mix(
+      in srgb,
+      var(--tui-text-primary, #1a1a1a) 6%,
+      var(--tui-background-base, #fff)
+    );
+    border-color: var(--tui-text-secondary, #4b5563);
+  }
+
+  .menu-category-selection__chip--active:hover {
+    border-color: var(--tui-background-accent-1-hover, #1d4ed8);
+    background: var(--tui-background-accent-1-hover, #1d4ed8);
+  }
+}
+
+.menu-category-selection__chip:not(.menu-category-selection__chip--active):active {
+  background: color-mix(
+    in srgb,
+    var(--tui-text-primary, #1a1a1a) 12%,
+    var(--tui-background-base, #fff)
+  );
+}
+
+.menu-category-selection__chip--active:active {
+  border-color: var(--tui-background-accent-1-pressed, #1d4ed8);
+  background: var(--tui-background-accent-1-pressed, #1d4ed8);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-category-selection__chip {
+    transition: transform var(--press-duration) ease-out;
+  }
+
+  .menu-category-selection__chip:active {
+    transform: scale(var(--press-scale));
+  }
+}
+
 .menu-category-selection__chip:focus-visible {
   outline: 2px solid var(--tui-border-focus, #1d4ed8);
   outline-offset: 2px;

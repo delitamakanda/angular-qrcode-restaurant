@@ -40,6 +40,32 @@
   cursor: pointer;
 }
 
+.order-history-unavailable__remove:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .order-history-unavailable__remove:not(:disabled):hover {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+    border-color: var(--color-ink-muted);
+  }
+}
+
+.order-history-unavailable__remove:not(:disabled):active {
+  background: color-mix(in srgb, var(--color-ink) 14%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .order-history-unavailable__remove {
+    transition: transform var(--press-duration) ease-out;
+  }
+
+  .order-history-unavailable__remove:not(:disabled):active {
+    transform: scale(var(--press-scale));
+  }
+}
+
 .order-history-unavailable__remove:focus-visible {
   outline: 2px solid var(--tui-border-focus, currentColor);
   outline-offset: 2px;
