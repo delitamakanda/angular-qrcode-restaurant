@@ -1,1 +1,29 @@
-<p>cart-item-row works!</p>
+<div class="cart-row-wrapper">
+  <span class="cart-row-wrapper__action" aria-hidden="true">Remove</span>
+  <div class="cart-row" appSwipeAction (swiped)="remove.emit()">
+    <div>
+      <strong>{{ item().name }}</strong>
+      <div>{{ item().quantity }} x {{ item().unit_base_price | currencyFormat }}</div>
+      <div>Total: {{ item().total_price | currencyFormat }}</div>
+
+      <div class="cart-row__actions">
+        <app-quantity-stepper
+          [value]="item().quantity"
+          [label]="item().name"
+          (changed)="quantityChange.emit($event)"
+        />
+        <button
+          tuiButton
+          type="button"
+          appearance="secondary"
+          size="s"
+          [attr.aria-label]="'Remove ' + item().name + ' from cart'"
+          data-cart-remove
+          (click)="remove.emit()"
+        >
+          Remove
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -13,37 +13,11 @@
     </app-empty-state>
   }
 
-  @for (item of cartStore.items(); track item.id) {
-    <div class="cart-row-wrapper">
-      <span class="cart-row-wrapper__action" aria-hidden="true">Remove</span>
-      <div class="cart-row" appSwipeAction (swiped)="onRemove(item.id, item.name)">
-        <div>
-          <strong>{{ item.name }}</strong>
-          <div>{{ item.quantity }} x {{ item.unit_base_price | currencyFormat }}</div>
-          <div>Total: {{ item.total_price | currencyFormat }}</div>
-
-          <div class="cart-row__actions">
-            <app-quantity-stepper
-              [value]="item.quantity"
-              [label]="item.name"
-              (changed)="onQuantityChange(item.id, item.name, $event)"
-            />
-            <button
-              tuiButton
-              type="button"
-              appearance="secondary"
-              size="s"
-              [attr.aria-label]="'Remove ' + item.name + ' from cart'"
-              data-cart-remove
-              (click)="onRemove(item.id, item.name)"
-            >
-              Remove
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  }
+  <app-cart-item-list
+    [items]="cartStore.items()"
+    (quantityChange)="onQuantityChange($event.item.id, $event.item.name, $event.quantity)"
+    (remove)="onRemove($event.id, $event.name)"
+  />
 
   @if (cartStore.items().length > 0) {
     <app-cart-summary [count]="cartStore.count()" [total]="cartStore.total()">

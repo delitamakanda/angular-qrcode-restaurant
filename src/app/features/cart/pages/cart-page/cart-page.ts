@@ -7,30 +7,20 @@ import {
   Injector,
   signal,
 } from '@angular/core';
-import { CartStore } from '../../../../state/cart.store';
+import { CartStore } from '@app/state/cart.store';
 import { ActivatedRoute, Router } from '@angular/router';
-import { CurrencyFormatPipe } from '../../../../shared/pipes/currency-format.pipe';
-import { SwipeActionDirective } from '@shared/directives/swipe-action.directive';
 import { TuiButton } from '@taiga-ui/core';
 import { EmptyState } from '@shared/ui/layout/empty-state/empty-state';
-import { QuantityStepper } from '@shared/ui/forms/quantity-stepper/quantity-stepper';
+import { CartItemList } from '../../components/cart-item-list/cart-item-list';
 import { CartSummary } from '../../components/cart-summary/cart-summary';
 import { focusAfterRemoval } from '../../utils/focus-after-removal';
 
 @Component({
   selector: 'app-cart-page',
-  standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cart-page.html',
   styleUrl: './cart-page.css',
-  imports: [
-    CurrencyFormatPipe,
-    SwipeActionDirective,
-    TuiButton,
-    EmptyState,
-    CartSummary,
-    QuantityStepper,
-  ],
+  imports: [TuiButton, EmptyState, CartSummary, CartItemList],
 })
 export class CartPage {
   protected readonly cartStore = inject(CartStore);
