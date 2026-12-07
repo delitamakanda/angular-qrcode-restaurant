@@ -230,3 +230,23 @@ describe('CartPage remove button', () => {
     el.remove();
   });
 });
+
+describe('CartPage navigation and counts', () => {
+  it('navigates to the menu from the empty state', () => {
+    const { fixture, el } = setup(true);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    el.querySelector<HTMLButtonElement>('app-empty-state button')?.click();
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledWith(['../menu'], expect.anything());
+  });
+
+  it('pluralises the item count', () => {
+    const { store, fixture, el } = setup();
+    store.items.set([line('1', 'Burger'), line('2', 'Pizza')]);
+    fixture.detectChanges();
+
+    expect(el.querySelector('app-cart-summary')?.textContent).toContain('2 items');
+  });
+});

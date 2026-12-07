@@ -1,0 +1,36 @@
+.cart-row-wrapper {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-danger);
+}
+
+.cart-row-wrapper__action {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-width: 96px;
+  min-height: 44px;
+  padding-inline: 16px;
+  color: #fff;
+  font-weight: 600;
+}
+
+.cart-row {
+  position: relative;
+  background: var(--color-surface);
+  transition: transform 0.2s ease;
+}
+
+.cart-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-row {
+    transition: none;
+  }
+}

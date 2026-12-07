@@ -1,1 +1,7 @@
-<p>cart-item-list works!</p>
+@for (item of items(); track item.id) {
+  <app-cart-item-row
+    [item]="item"
+    (quantityChange)="quantityChange.emit({ item, quantity: $event })"
+    (remove)="remove.emit(item)"
+  />
+}
