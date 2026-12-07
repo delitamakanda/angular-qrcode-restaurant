@@ -32,3 +32,9 @@ export function nextStatuses(status: OrderStatus): readonly OrderStatus[] {
   if (index === -1 || index === ORDER_STATUS_FLOW.length - 1) return [];
   return [ORDER_STATUS_FLOW[index + 1], 'cancelled'];
 }
+/** Maximum number of orders kept in the on-device order history. */
+export const ORDER_HISTORY_LIMIT = 50;
+/** Number of recent orders shown on the admin dashboard. */
+export const RECENT_ORDERS_LIMIT = 5;
+/** Maximum length of the checkout note. */
+export const NOTE_MAX_LENGTH = 200;

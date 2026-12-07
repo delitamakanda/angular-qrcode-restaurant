@@ -1,6 +1,6 @@
 import { effect, Injectable, signal } from '@angular/core';
 
-const FAVORITES_STORAGE_KEY = 'cashier-favorites';
+import { FAVORITES_STORAGE_KEY } from '@app/core/constants/storage.constants';
 
 @Injectable({
   providedIn: 'root',

@@ -12,9 +12,8 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TuiIcon, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
+import { SEARCH_DEBOUNCE_MS } from '@app/core/constants/timing.constants';
 import { map, of, switchMap, timer } from 'rxjs';
-
-export const SEARCH_DEBOUNCE_MS = 250;
 
 @Component({
   selector: 'app-product-search',
