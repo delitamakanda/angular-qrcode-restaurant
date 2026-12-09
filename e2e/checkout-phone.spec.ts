@@ -38,7 +38,9 @@ test('checkout validates the phone number and sends it normalized', async ({ pag
   await page.getByLabel('Name').fill('Jane Doe');
   const phone = page.getByLabel('Phone number');
 
-  await page.getByRole('button', { name: 'Submit' }).click();
+  await expect(page.getByRole('button', { name: 'Submit' })).toBeDisabled();
+  await phone.focus();
+  await phone.blur();
   await expect(
     page.getByRole('alert').filter({ hasText: 'Phone number is required' }),
   ).toBeVisible();
@@ -46,9 +48,11 @@ test('checkout validates the phone number and sends it normalized', async ({ pag
 
   await phone.fill('06 06');
   await expect(page.getByText('Enter a valid phone number, e.g. +33606787045')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Submit' })).toBeDisabled();
 
   await phone.fill('+33 6 06 78 70 45');
   await expect(phone).toHaveAttribute('aria-invalid', 'false');
+  await expect(page.getByRole('button', { name: 'Submit' })).toBeEnabled();
   await page.getByRole('button', { name: 'Submit' }).click();
 
   await expect(page).toHaveURL(/\/store\/demo\/confirmation\/e2e-order-2$/);

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CartStore } from '../../../../state/cart.store';
 import { CheckoutStore } from '../../../../state/checkout.store';
@@ -62,6 +62,14 @@ export class CheckoutPage {
   protected readonly noteLength = toSignal(
     this.checkoutForm.controls.note.valueChanges.pipe(map((note) => note.length)),
     { initialValue: 0 },
+  );
+
+  private readonly formInvalid = toSignal(
+    this.checkoutForm.statusChanges.pipe(map(() => this.checkoutForm.invalid)),
+    { initialValue: this.checkoutForm.invalid },
+  );
+  protected readonly canSubmit = computed(
+    () => !this.formInvalid() && !this.checkoutStore.submitting(),
   );
 
   protected readonly couponError = signal<string | null>(null);
