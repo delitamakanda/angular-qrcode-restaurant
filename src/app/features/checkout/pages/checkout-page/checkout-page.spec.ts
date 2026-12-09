@@ -63,11 +63,26 @@ describe('CheckoutPage', () => {
     return fixture;
   }
 
+  function setValue(el: HTMLElement, selector: string, value: string): void {
+    const input = el.querySelector<HTMLInputElement>(selector);
+    if (!input) {
+      throw new Error(`Missing input ${selector}`);
+    }
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  }
+
+  function submitButton(el: HTMLElement): HTMLButtonElement | null {
+    return el.querySelector<HTMLButtonElement>('button[type="submit"]');
+  }
+
   it('uses a Taiga submit button and disables it while submitting', () => {
     const fixture = render();
-    const button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
-      'button[type="submit"]',
-    );
+    const el = fixture.nativeElement as HTMLElement;
+    const button = submitButton(el);
+    setValue(el, '#name', 'Jane');
+    setValue(el, '#phone', '+33612345678');
+    fixture.detectChanges();
 
     expect(button?.hasAttribute('tuiButton')).toBe(true);
     expect(button?.disabled).toBe(false);
@@ -75,6 +90,30 @@ describe('CheckoutPage', () => {
     TestBed.inject(CheckoutStore).setSubmitting(true);
     fixture.detectChanges();
 
+    expect(button?.disabled).toBe(true);
+  });
+
+  it('disables the submit button on load', () => {
+    expect(submitButton(render().nativeElement as HTMLElement)?.disabled).toBe(true);
+  });
+
+  it('enables the submit button once valid and disables it again when invalid', () => {
+    const fixture = render();
+    const el = fixture.nativeElement as HTMLElement;
+    const button = submitButton(el);
+
+    setValue(el, '#name', 'Jane');
+    setValue(el, '#phone', '+33612345678');
+    fixture.detectChanges();
+    expect(button?.disabled).toBe(false);
+
+    setValue(el, '#phone', '06123');
+    fixture.detectChanges();
+    expect(button?.disabled).toBe(true);
+
+    setValue(el, '#phone', '+33612345678');
+    setValue(el, '#name', '');
+    fixture.detectChanges();
     expect(button?.disabled).toBe(true);
   });
 
@@ -89,27 +128,16 @@ describe('CheckoutPage', () => {
     );
   });
 
-  it('submits the form from the summary bar button, without calling createOrder when invalid', async () => {
+  it('wires the summary bar button to the form and disables it while invalid', () => {
     const fixture = render();
     const el = fixture.nativeElement as HTMLElement;
-
-    el.querySelector<HTMLButtonElement>('app-cart-summary button[type="submit"]')?.click();
-    fixture.detectChanges();
-    await fixture.whenStable();
+    const button = el.querySelector<HTMLButtonElement>('app-cart-summary button[type="submit"]');
 
     expect(el.querySelector('form')?.id).toBe('checkout-form');
+    expect(button?.getAttribute('form')).toBe('checkout-form');
+    expect(button?.disabled).toBe(true);
     expect(createOrder).not.toHaveBeenCalled();
-    expect(el.querySelector('#phone-error')?.textContent).toContain('Phone number is required');
   });
-
-  function setValue(el: HTMLElement, selector: string, value: string): void {
-    const input = el.querySelector<HTMLInputElement>(selector);
-    if (!input) {
-      throw new Error(`Missing input ${selector}`);
-    }
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
-  }
 
   it('uses Taiga textfields with the expected autocomplete attributes', () => {
     const el = render().nativeElement as HTMLElement;

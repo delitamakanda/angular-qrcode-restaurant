@@ -24,7 +24,6 @@ test('cart and checkout keep the order summary stuck to the bottom of the viewpo
   await expect(checkoutSummary).toContainText('1 item');
   await expect(checkoutSummary.getByRole('button', { name: 'Submit' })).toBeVisible();
 
-  await checkoutSummary.getByRole('button', { name: 'Submit' }).click();
-  await expect(page.getByText('Phone number is required')).toBeVisible();
+  await expect(checkoutSummary.getByRole('button', { name: 'Submit' })).toBeDisabled();
   await expect(page).toHaveURL(/\/store\/demo\/checkout$/);
 });
