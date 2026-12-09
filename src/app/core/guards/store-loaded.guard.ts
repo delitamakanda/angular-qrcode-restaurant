@@ -1,8 +1,7 @@
 import { CanActivateFn, Router } from '@angular/router';
 import { inject } from '@angular/core';
+import { DEFAULT_STORE_ID } from '@app/core/constants/store.constants';
 import { ShopStore } from '@app/state/shop.store';
-
-const FALLBACK_STORE_ID = 'demo';
 
 export const storeLoadedGuard: CanActivateFn = async (route) => {
   const shopStore = inject(ShopStore);
@@ -17,10 +16,10 @@ export const storeLoadedGuard: CanActivateFn = async (route) => {
       await shopStore.loadStore(storeId);
     } catch (error) {
       // Unknown store: fall back to the default one, unless it is the one failing.
-      if (storeId === FALLBACK_STORE_ID) {
+      if (storeId === DEFAULT_STORE_ID) {
         throw error;
       }
-      return router.parseUrl(`/store/${FALLBACK_STORE_ID}/welcome`);
+      return router.parseUrl(`/store/${DEFAULT_STORE_ID}/welcome`);
     }
   }
   return true;

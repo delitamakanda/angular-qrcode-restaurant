@@ -1,14 +1,14 @@
 import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { MAX_QUANTITY } from '@app/core/constants/quantity.constants';
+import { CART_STORAGE_PREFIX } from '@app/core/constants/storage.constants';
+import { DEFAULT_STORE_ID } from '@app/core/constants/store.constants';
 import { CartItem } from '@app/core/models/cart.model';
 import { Promotion } from '@app/core/models/promotion.model';
 import { cartLineKey } from '@app/core/utils/cart-line.util';
 import { ShopStore } from './shop.store';
 
 /** Legacy single-cart key, migrated to the `demo` restaurant on first load. */
-const LEGACY_CART_STORAGE_KEY = 'cashier-cart';
-const LEGACY_STORE_ID = 'demo';
-const cartStorageKey = (storeId: string): string => `${LEGACY_CART_STORAGE_KEY}:${storeId}`;
+const cartStorageKey = (storeId: string): string => `${CART_STORAGE_PREFIX}:${storeId}`;
 
 @Injectable({
   providedIn: 'root',
@@ -131,9 +131,9 @@ export class CartStore {
   private restoreCart(storeId: string): CartItem[] {
     try {
       let stored = localStorage.getItem(cartStorageKey(storeId));
-      if (stored === null && storeId === LEGACY_STORE_ID) {
-        stored = localStorage.getItem(LEGACY_CART_STORAGE_KEY);
-        localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+      if (stored === null && storeId === DEFAULT_STORE_ID) {
+        stored = localStorage.getItem(CART_STORAGE_PREFIX);
+        localStorage.removeItem(CART_STORAGE_PREFIX);
       }
       const parsed: unknown = stored ? JSON.parse(stored) : [];
       return Array.isArray(parsed) ? parsed.filter(isCartItem) : [];

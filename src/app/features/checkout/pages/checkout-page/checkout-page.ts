@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NOTE_MAX_LENGTH } from '@app/core/constants/order.constants';
 import { CartStore } from '../../../../state/cart.store';
 import { CheckoutStore } from '../../../../state/checkout.store';
 import { ShopStore } from '../../../../state/shop.store';
@@ -17,8 +18,6 @@ import { CartSummary } from '../../../cart/components/cart-summary/cart-summary'
 import { CheckoutCustomerForm } from '../../components/checkout-customer-form/checkout-customer-form';
 import { PaymentMode } from '../../../../core/models/checkout.model';
 import { CheckoutPaymentMethods } from '../../components/checkout-payment-methods/checkout-payment-methods';
-
-const NOTE_MAX_LENGTH = 200;
 
 @Component({
   selector: 'app-checkout-page',
