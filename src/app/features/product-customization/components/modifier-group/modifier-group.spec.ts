@@ -128,4 +128,19 @@ describe('ModifierGroup', () => {
 
     expect(el.querySelector('fieldset')?.getAttribute('aria-invalid')).toBe('true');
   });
+
+  it('shows the min/max rule and announces when the maximum is reached', () => {
+    const options = [option('a'), option('b'), option('c')];
+    const base = { required: true, min_select: 2, max_select: 3, options };
+    const { el } = render(base);
+    expect(el.querySelector('.modifier-group__hint')?.textContent).toContain('Choose 2 to 3');
+    expect(el.querySelector('[aria-live="polite"]')).toBeNull();
+
+    expect(render({ ...base, max_select: 2 }).el.textContent).toContain('Choose exactly 2');
+
+    const full = render(base, ['a', 'b', 'c']).el;
+    expect(full.querySelector('[aria-live="polite"]')?.textContent).toContain(
+      'Maximum of 3 reached',
+    );
+  });
 });
