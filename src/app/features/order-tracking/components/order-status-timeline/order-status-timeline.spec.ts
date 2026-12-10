@@ -67,4 +67,12 @@ describe('OrderStatusTimeline', () => {
     const current = (fixture.nativeElement as HTMLElement).querySelector('[aria-current="step"]');
     expect(current?.textContent).toContain('Ready');
   });
+
+  it('enables animations once the first render is done', async () => {
+    render('preparing');
+    const list = (fixture.nativeElement as HTMLElement).querySelector('ol');
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(list?.classList).toContain('order-status-timeline_animated');
+  });
 });

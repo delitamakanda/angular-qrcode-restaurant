@@ -1,4 +1,8 @@
-<ol class="order-status-timeline" aria-label="Order progress">
+<ol
+  class="order-status-timeline"
+  [class.order-status-timeline_animated]="animated()"
+  aria-label="Order progress"
+>
   @for (step of steps(); track step.status) {
     <li
       class="order-status-timeline__step"
