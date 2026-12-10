@@ -6,6 +6,7 @@ import {
   isSingleChoice,
   maxSelect,
   minSelect,
+  selectionRule,
 } from '../../utils/customization-price';
 
 @Component({
@@ -25,10 +26,11 @@ export class ModifierGroup {
   protected readonly single = computed(() => isSingleChoice(this.group()));
   protected readonly isRequired = computed(() => minSelect(this.group()) > 0);
   protected readonly atMax = computed(() => this.selected().length >= maxSelect(this.group()));
-  protected readonly hint = computed(() => {
-    const max = maxSelect(this.group());
-    return this.single() ? '' : `Choose up to ${String(max)}`;
-  });
+  protected readonly max = computed(() => maxSelect(this.group()));
+  protected readonly hint = computed(() => selectionRule(this.group()));
+  protected readonly maxReachedMessage = computed(() =>
+    !this.single() && this.atMax() ? `Maximum of ${String(this.max())} reached` : '',
+  );
 
   protected readonly deltaLabel = deltaLabel;
   protected readonly deltaSpokenLabel = deltaSpokenLabel;

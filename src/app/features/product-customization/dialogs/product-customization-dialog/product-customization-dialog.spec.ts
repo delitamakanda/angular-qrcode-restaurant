@@ -119,6 +119,13 @@ describe('ProductCustomizationDialog', () => {
     expect(add()?.disabled).toBe(false);
   });
 
+  it('reports the remaining count with correct plural', () => {
+    const { el } = render();
+    expect(el.querySelector('.customization__error')?.textContent).toContain(
+      'Choose at least 1 option for Size (0 selected).',
+    );
+  });
+
   it('never exceeds max_select and ignores unavailable options', () => {
     const { click, input } = render();
 
