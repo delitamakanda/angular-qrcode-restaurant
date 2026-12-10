@@ -94,7 +94,8 @@ export class ProductCustomizationDialog {
       return '';
     }
     const count = minSelect(first);
-    return `Choose at least ${String(count)} option${count > 1 ? 's' : ''} for ${first.name}.`;
+    const selected = this.selection()[first.id]?.length ?? 0;
+    return `Choose at least ${String(count)} option${count > 1 ? 's' : ''} for ${first.name} (${String(selected)} selected).`;
   });
 
   constructor() {

@@ -6,6 +6,7 @@ import {
   maxSelect,
   minSelect,
   missingGroups,
+  selectionRule,
   toggleOption,
   toSelectedOptions,
   totalPrice,
@@ -43,6 +44,24 @@ describe('customization-price', () => {
     expect(minSelect(multi)).toBe(0);
     expect(minSelect(single)).toBe(1);
     expect(minSelect({ ...single, min_select: undefined })).toBe(1);
+  });
+
+  it('caps the minimum by max_select and by available options', () => {
+    const group: ModifierGroup = { ...multi, required: true, min_select: 5, max_select: 2 };
+    expect(minSelect(group)).toBe(2);
+    expect(
+      minSelect({ ...group, max_select: 3, options: [option('a'), option('b', 0, false)] }),
+    ).toBe(1);
+    expect(minSelect({ ...group, options: [option('a', 0, false)] })).toBe(0);
+    expect(missingGroups([group], { top: ['a', 'b'] })).toEqual([]);
+  });
+
+  it('describes the selection rule', () => {
+    const base: ModifierGroup = { ...multi, required: true };
+    expect(selectionRule(single)).toBe('');
+    expect(selectionRule(multi)).toBe('Choose up to 2');
+    expect(selectionRule({ ...base, min_select: 2, max_select: 3 })).toBe('Choose 2 to 3');
+    expect(selectionRule({ ...base, min_select: 2, max_select: 2 })).toBe('Choose exactly 2');
   });
 
   it('defaults max_select to the number of options', () => {

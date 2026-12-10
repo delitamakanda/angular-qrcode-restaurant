@@ -24,17 +24,32 @@ export function deltaSpokenLabel(delta: number): string {
   return `${delta > 0 ? 'plus' : 'minus'} ${formatAmount(Math.abs(delta))}`;
 }
 
-/** `required: false` takes precedence over `min_select` (no minimum for optional groups). */
-export function minSelect(group: ModifierGroup): number {
-  return group.required ? Math.max(group.min_select ?? 1, 1) : 0;
-}
-
 export function maxSelect(group: ModifierGroup): number {
   return Math.max(group.max_select ?? group.options.length, 1);
 }
 
+/**
+ * Effective minimum: `required: false` takes precedence over `min_select`, and the
+ * value is capped by `maxSelect` and by the available options so the group can always be satisfied.
+ */
+export function minSelect(group: ModifierGroup): number {
+  if (!group.required) return 0;
+  const available = group.options.filter((option) => option.is_available).length;
+  return Math.min(Math.max(group.min_select ?? 1, 1), maxSelect(group), available);
+}
+
 export function isSingleChoice(group: ModifierGroup): boolean {
   return maxSelect(group) === 1;
+}
+
+/** Instruction shown for multi-choice groups ("Choose up to 3", "Choose exactly 2", "Choose 2 to 3"). */
+export function selectionRule(group: ModifierGroup): string {
+  if (isSingleChoice(group)) return '';
+  const min = minSelect(group);
+  const max = maxSelect(group);
+  if (min === 0) return `Choose up to ${String(max)}`;
+  if (min === max) return `Choose exactly ${String(max)}`;
+  return `Choose ${String(min)} to ${String(max)}`;
 }
 
 export function missingGroups(groups: ModifierGroup[], selection: Selection): ModifierGroup[] {

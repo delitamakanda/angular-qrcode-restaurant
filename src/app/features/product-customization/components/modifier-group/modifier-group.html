@@ -39,6 +39,11 @@
       }
     </label>
   }
+  @if (maxReachedMessage()) {
+    <span class="modifier-group__visually-hidden" aria-live="polite">{{
+      maxReachedMessage()
+    }}</span>
+  }
   @if (single() && !isRequired() && selected().length > 0) {
     <button type="button" class="modifier-group__clear" (click)="cleared.emit()">
       Clear {{ group().name }}
