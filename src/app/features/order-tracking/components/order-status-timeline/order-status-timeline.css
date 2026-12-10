@@ -23,11 +23,17 @@
   inset-block-start: calc(50% + 0.875rem);
   block-size: 100%;
   inline-size: 2px;
-  background: var(--tui-border-normal, #9ca3af);
+  background-color: var(--tui-border-normal, #9ca3af);
+  background-image: linear-gradient(
+    var(--tui-status-positive, #15803d),
+    var(--tui-status-positive, #15803d)
+  );
+  background-repeat: no-repeat;
+  background-size: 100% 0;
 }
 
 .order-status-timeline__step_done:not(:last-child)::after {
-  background: var(--tui-status-positive, #15803d);
+  background-size: 100% 100%;
 }
 
 .order-status-timeline__marker {
@@ -86,4 +92,49 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+}
+
+/* Animations only run after the first render (see the animated class). */
+.order-status-timeline_animated .order-status-timeline__step:not(:last-child)::after {
+  transition: background-size 300ms ease-out;
+}
+
+.order-status-timeline_animated .order-status-timeline__marker {
+  transition:
+    background-color 250ms ease-out,
+    border-color 250ms ease-out,
+    box-shadow 250ms ease-out;
+}
+
+/* Icons and the cancelled step are created on status change: fade and scale in. */
+.order-status-timeline_animated .order-status-timeline__marker tui-icon {
+  transition:
+    opacity 250ms ease-out,
+    transform 250ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.order-status-timeline_animated .order-status-timeline__step_error {
+  transition:
+    opacity 250ms ease-out,
+    transform 250ms ease-out;
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-status-timeline__step,
+  .order-status-timeline__step::after,
+  .order-status-timeline__marker,
+  .order-status-timeline__marker tui-icon {
+    animation: none !important;
+    transition: none !important;
+  }
 }

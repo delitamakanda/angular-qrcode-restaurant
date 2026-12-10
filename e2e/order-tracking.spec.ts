@@ -69,3 +69,33 @@ test('tracking page shows an error state with retry', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to Menu' })).toBeVisible();
 });
+
+test('tracking timeline fills the connector after a status change and honors reduced motion', async ({
+  page,
+}) => {
+  let status = 'accepted';
+  await page.route('**/orders/order-1001', (route) =>
+    route.fulfill({ json: { id: 'order-1001', order_number: 'A001', status } }),
+  );
+  await page.clock.install();
+
+  await page.goto('/store/demo/tracking/order-1001');
+  const timeline = page.getByRole('list', { name: 'Order progress' });
+  await expect(timeline).toHaveClass(/order-status-timeline_animated/);
+  const accepted = timeline.getByRole('listitem').filter({ hasText: 'Accepted' });
+
+  status = 'preparing';
+  await page.clock.runFor(6000);
+
+  await expect(accepted).toContainText('Completed');
+  await expect(accepted.locator('.order-status-timeline__marker')).toHaveCSS(
+    'transition-duration',
+    '0.25s, 0.25s, 0.25s',
+  );
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(accepted.locator('.order-status-timeline__marker')).toHaveCSS(
+    'transition-duration',
+    '0s',
+  );
+});
