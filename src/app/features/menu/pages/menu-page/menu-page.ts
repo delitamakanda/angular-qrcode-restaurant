@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { ADDED_FEEDBACK_DURATION_MS } from '@app/core/constants/timing.constants';
 import { MenuItem } from '@app/core/models/menu-item.model';
 import { MenuItemCard } from '@shared/ui/cards/menu-item-card/menu-item-card';
 import { MenuItemCardSkeleton } from '@shared/ui/cards/menu-item-card-skeleton/menu-item-card-skeleton';
@@ -25,7 +26,6 @@ import { ProductCustomizationService } from '@app/features/product-customization
 
 const ANCHOR_PREFIX = 'category-';
 /** How long a card keeps its "Added" state. */
-const ADDED_DURATION_MS = 1500;
 
 @Component({
   selector: 'app-menu-page',
@@ -130,7 +130,7 @@ export class MenuPage {
     this.addedTimer = setTimeout(() => {
       this.addedId.set(null);
       this.addedAnnouncement.set('');
-    }, ADDED_DURATION_MS);
+    }, ADDED_FEEDBACK_DURATION_MS);
   }
 
   protected scrollToCategory(categoryId: string): void {

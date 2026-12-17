@@ -1,8 +1,8 @@
 import { effect, Injectable, signal } from '@angular/core';
 import { Order } from '@app/core/models/order.model';
 
-const ORDER_HISTORY_STORAGE_KEY = 'cashier-order-history';
-export const ORDER_HISTORY_LIMIT = 50;
+import { ORDER_HISTORY_LIMIT } from '@app/core/constants/order.constants';
+import { ORDER_HISTORY_STORAGE_KEY } from '@app/core/constants/storage.constants';
 
 export interface OrderHistoryEntry {
   id: string;

@@ -1,10 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
+// NB: `src/index.html` hard-codes this key in an inline anti-flash script.
+import { THEME_STORAGE_KEY } from '@app/core/constants/storage.constants';
 import { TUI_DARK_MODE } from '@taiga-ui/core';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
-
-export const THEME_STORAGE_KEY = 'app-theme';
 
 /** Status bar colours: brand red in light mode, `--color-surface` in dark mode. */
 export const THEME_COLORS = { light: '#e8141c', dark: '#121212' } as const;

@@ -1,11 +1,14 @@
 import { Routes } from '@angular/router';
+import { DEFAULT_STORE_ID } from '@app/core/constants/store.constants';
 import { storeLoadedGuard } from '@app/core/guards/store-loaded.guard';
 import { checkoutAccessGuard } from '@app/core/guards/checkout-access.guard';
+
+const DEFAULT_WELCOME_PATH = `store/${DEFAULT_STORE_ID}/welcome`;
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'store/demo/welcome',
+    redirectTo: DEFAULT_WELCOME_PATH,
     pathMatch: 'full',
   },
   {
@@ -75,6 +78,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'store/demo/welcome',
+    redirectTo: DEFAULT_WELCOME_PATH,
   },
 ];

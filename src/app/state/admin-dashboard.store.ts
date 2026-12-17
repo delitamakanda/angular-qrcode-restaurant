@@ -3,10 +3,9 @@ import { OrderApiService } from '@app/core/api/order-api.service';
 import {
   IN_PROGRESS_ORDER_STATUSES,
   ORDER_STATUS_LABELS,
+  RECENT_ORDERS_LIMIT,
 } from '@app/core/constants/order.constants';
 import { Order, OrderStatus } from '@app/core/models/order.model';
-
-export const RECENT_ORDERS_LIMIT = 5;
 
 export interface DashboardKpis {
   readonly orderCount: number;
