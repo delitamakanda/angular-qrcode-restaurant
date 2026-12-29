@@ -48,4 +48,11 @@ describe('formatMinutesLeft', () => {
     expect(formatMinutesLeft(0)).toBe('less than 1 min');
     expect(formatMinutesLeft(-3)).toBe('3 min late');
   });
+
+  it('handles the boundaries', () => {
+    expect(formatMinutesLeft(1)).toBe('in 1 min');
+    expect(formatMinutesLeft(59)).toBe('in 59 min');
+    expect(formatMinutesLeft(-1)).toBe('1 min late');
+    expect(formatMinutesLeft(-59)).toBe('59 min late');
+  });
 });
