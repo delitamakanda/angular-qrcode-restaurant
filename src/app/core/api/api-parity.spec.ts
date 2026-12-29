@@ -1,5 +1,6 @@
 import db from '../../../../mock-api/db.json';
 import { handleRequest } from '../../../../functions/api/_handler';
+import { createMemoryOrderRepository } from '../../../../functions/api/_order-repository';
 
 const get = async (path: string) => {
   const response = await handleRequest(new Request(`https://example.test/api${path}`));
@@ -284,6 +285,42 @@ describe('Cloudflare Function parity with db.json', () => {
       const [publish] = fetchRoom.mock.calls[0];
       expect(new URL(publish.url).pathname).toBe('/publish');
       expect(await publish.json()).toEqual({ ...db.orders[0], status: 'ready' });
+    });
+  });
+
+  describe('PATCH /orders/:id', () => {
+    const patch = (
+      repository: ReturnType<typeof createMemoryOrderRepository>,
+      id: string,
+      body: string,
+    ) =>
+      handleRequest(
+        new Request(`https://example.test/api/orders/${id}`, { method: 'PATCH', body }),
+        repository,
+      );
+
+    it('updates the status, returns the order and persists it for a later GET', async () => {
+      const repository = createMemoryOrderRepository(db.orders);
+      const response = await patch(repository, 'order-1001', JSON.stringify({ status: 'ready' }));
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ ...db.orders[0], status: 'ready' });
+      const next = await handleRequest(
+        new Request('https://example.test/api/orders/order-1001'),
+        repository,
+      );
+      expect(await next.json()).toEqual({ ...db.orders[0], status: 'ready' });
+    });
+
+    it('rejects an invalid status and invalid JSON with 400', async () => {
+      const repository = createMemoryOrderRepository(db.orders);
+      expect((await patch(repository, 'order-1001', '{"status":"burnt"}')).status).toBe(400);
+      expect((await patch(repository, 'order-1001', 'nope')).status).toBe(400);
+      expect((await patch(repository, 'order-1001', '[]')).status).toBe(400);
+    });
+
+    it('returns 404 for an unknown id', async () => {
+      const repository = createMemoryOrderRepository(db.orders);
+      expect((await patch(repository, 'unknown', '{"status":"ready"}')).status).toBe(404);
     });
   });
 });

@@ -22,15 +22,19 @@ function order(id: string, status: OrderStatus, total: number, created_at: strin
 
 describe('AdminDashboardStore', () => {
   const getOrders = vi.fn();
+  const updateOrderStatus = vi.fn();
 
   function setup() {
     TestBed.configureTestingModule({
-      providers: [{ provide: OrderApiService, useValue: { getOrders } }],
+      providers: [{ provide: OrderApiService, useValue: { getOrders, updateOrderStatus } }],
     });
     return TestBed.inject(AdminDashboardStore);
   }
 
-  beforeEach(() => getOrders.mockReset());
+  beforeEach(() => {
+    getOrders.mockReset();
+    updateOrderStatus.mockReset();
+  });
 
   it('computes KPIs excluding cancelled orders from revenue and basket', () => {
     getOrders.mockReturnValue(
@@ -122,5 +126,71 @@ describe('AdminDashboardStore', () => {
     store.load('demo');
     store.load('demo');
     expect(store.error()).toBeNull();
+  });
+
+  describe('updateStatus', () => {
+    const loaded = () => {
+      getOrders.mockReturnValue(
+        of([
+          order('a', 'pending', 10, '2026-01-01T10:00:00Z'),
+          order('b', 'completed', 20, '2026-01-01T11:00:00Z'),
+        ]),
+      );
+      const store = setup();
+      store.load('demo');
+      return store;
+    };
+
+    it('updates the order, KPIs and counters without reloading', () => {
+      const store = loaded();
+      updateOrderStatus.mockReturnValue(of(order('a', 'cancelled', 10, '2026-01-01T10:00:00Z')));
+      store.updateStatus('a', 'cancelled');
+      expect(updateOrderStatus).toHaveBeenCalledWith('a', 'cancelled');
+      expect(getOrders).toHaveBeenCalledTimes(1);
+      expect(store.kpis().inProgressCount).toBe(0);
+      expect(store.kpis().revenue).toBe(20);
+      expect(store.statusCounts().find((c) => c.status === 'cancelled')?.count).toBe(1);
+      expect(store.updatingIds().size).toBe(0);
+      expect(store.announcement()).toContain('Cancelled');
+    });
+
+    it('keeps the status and exposes an error on failure', () => {
+      const store = loaded();
+      updateOrderStatus.mockReturnValue(throwError(() => new Error('x')));
+      store.updateStatus('a', 'accepted');
+      expect(store.recentOrders().find((o) => o.id === 'a')?.status).toBe('pending');
+      expect(store.updateError()).toContain('a');
+      expect(store.updatingIds().size).toBe(0);
+    });
+
+    it('refuses invalid transitions without any HTTP call', () => {
+      const store = loaded();
+      store.updateStatus('b', 'pending');
+      store.updateStatus('a', 'ready');
+      store.updateStatus('unknown', 'accepted');
+      expect(updateOrderStatus).not.toHaveBeenCalled();
+    });
+
+    it('ignores a second request while one is in flight', () => {
+      const store = loaded();
+      const response = new Subject<Order>();
+      updateOrderStatus.mockReturnValue(response);
+      store.updateStatus('a', 'accepted');
+      store.updateStatus('a', 'cancelled');
+      expect(updateOrderStatus).toHaveBeenCalledTimes(1);
+      expect(store.updatingIds().has('a')).toBe(true);
+    });
+
+    it('ignores a late response after another load()', () => {
+      const store = loaded();
+      const response = new Subject<Order>();
+      updateOrderStatus.mockReturnValue(response);
+      store.updateStatus('a', 'accepted');
+      getOrders.mockReturnValue(of([order('z', 'pending', 5, '2026-01-02T10:00:00Z')]));
+      store.load('other');
+      response.next(order('a', 'accepted', 10, '2026-01-01T10:00:00Z'));
+      expect(store.orders().map((o) => o.id)).toEqual([]);
+      expect(store.announcement()).toBe('');
+    });
   });
 });

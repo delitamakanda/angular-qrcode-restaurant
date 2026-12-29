@@ -1,10 +1,18 @@
 export type Row = Record<string, unknown> & { id: string };
 
+/** `read_only`: seed orders (from db.json) cannot be modified in the D1 repository. */
+export type UpdateResult =
+  | { readonly kind: 'updated'; readonly order: Row }
+  | { readonly kind: 'not_found' }
+  | { readonly kind: 'read_only' };
+
 export interface OrderRepository {
   list(): Promise<Row[]>;
   get(id: string): Promise<Row | undefined>;
   /** `build` receives a unique, increasing sequence number (1 = first persisted order). */
   create(build: (sequence: number) => Row): Promise<Row>;
+  /** Merges `patch` into the stored order (the `id` can never change). */
+  update(id: string, patch: Partial<Row>): Promise<UpdateResult>;
 }
 
 // Minimal structural subset of the Cloudflare D1 binding used here.
@@ -41,6 +49,15 @@ export const createMemoryOrderRepository = (seed: Row[] = []): OrderRepository =
       const order = build(orders.length + 1);
       orders.push(order);
       return order;
+    },
+    update: async (id, patch) => {
+      const index = orders.findIndex((order) => order.id === id);
+      if (index === -1) {
+        return { kind: 'not_found' };
+      }
+      const order = { ...orders[index], ...patch, id };
+      orders[index] = order;
+      return { kind: 'updated', order };
     },
   };
 };
@@ -79,5 +96,23 @@ export const createD1OrderRepository = (db: D1Like, seed: Row[] = []): OrderRepo
       .bind(order.id, JSON.stringify(order))
       .run();
     return order;
+  },
+  update: async (id, patch) => {
+    if (seed.some((order) => order.id === id)) {
+      return { kind: 'read_only' };
+    }
+    const row = await db
+      .prepare('SELECT data FROM orders WHERE id = ?')
+      .bind(id)
+      .first<{ data: string }>();
+    if (!row) {
+      return { kind: 'not_found' };
+    }
+    const order = { ...(JSON.parse(row.data) as Row), ...patch, id };
+    await db
+      .prepare('UPDATE orders SET data = ? WHERE id = ?')
+      .bind(JSON.stringify(order), id)
+      .run();
+    return { kind: 'updated', order };
   },
 });

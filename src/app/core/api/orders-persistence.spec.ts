@@ -55,6 +55,11 @@ const createFakeD1 = (): D1Like => {
           return Promise.resolve((row ? { data: row.data } : null) as never);
         },
         run: () => {
+          if (query.startsWith('UPDATE orders')) {
+            const row = stored.find((entry) => entry.id === values[1]);
+            if (row) row.data = values[0] as string;
+            return Promise.resolve();
+          }
           stored.push({ id: values[0] as string, data: values[1] as string });
           return Promise.resolve();
         },
@@ -117,6 +122,26 @@ describe('orders persistence', () => {
       expect((await get('/orders/unknown', env)).status).toBe(404);
       const all = (await (await get('/orders', env)).json()) as Order[];
       expect(all.map((order) => order.id)).toEqual([...seed.map((o) => o.id), first.id, second.id]);
+    });
+
+    it('updates a created order and refuses seed orders with 409', async () => {
+      const env = { ORDERS_DB: createFakeD1() };
+      const created = (await (await post(valid(), env)).json()) as Order;
+      const patch = (id: string) =>
+        handleRequest(
+          new Request(`https://example.test/api/orders/${id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'accepted' }),
+          }),
+          env,
+        );
+      expect((await patch(created.id)).status).toBe(200);
+      expect(await (await get(`/orders/${created.id}`, env)).json()).toEqual({
+        ...created,
+        status: 'accepted',
+      });
+      expect((await patch(seed[0].id)).status).toBe(409);
+      expect((await patch('unknown')).status).toBe(404);
     });
 
     it('numbers orders after the seed, like the in-memory repository', async () => {

@@ -46,3 +46,19 @@ test('admin dashboard offers a retry on error', async ({ page }) => {
   await page.getByRole('button', { name: 'Retry' }).click();
   await expect(page.getByText('No orders')).toBeVisible();
 });
+
+test('admin can move an order from pending to accepted', async ({ page }) => {
+  let current = order('D-1', 'pending', 10, '2026-01-01T10:00:00Z');
+  await page.route(/\/orders\?store_id=demo$/, (route) => route.fulfill({ json: [current] }));
+  await page.route(/\/orders\/D-1$/, (route) => {
+    const { status } = route.request().postDataJSON() as { status: string };
+    current = { ...current, status };
+    return route.fulfill({ json: current });
+  });
+  await page.goto('/store/demo/admin');
+
+  await page.getByRole('button', { name: 'Order D-1: mark as accepted' }).click({ timeout: 15000 });
+
+  await expect(page.getByRole('button', { name: 'Order D-1: mark as preparing' })).toBeVisible();
+  await expect(page.getByText('Accepted').first()).toBeVisible();
+});
