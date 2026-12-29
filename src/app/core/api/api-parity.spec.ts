@@ -116,33 +116,53 @@ describe('Cloudflare Function parity with db.json', () => {
     expect((await get('/orders?store_id=unknown')).body).toEqual([]);
   });
 
-  it('POST /orders creates an order retrievable by id, with totals', async () => {
+  const validItem = {
+    id: 'cart-1',
+    menu_item_id: 'item-classic-milk-tea',
+    name: 'Classic Milk Tea',
+    quantity: 2,
+    unit_base_price: 1,
+    selected_options: [
+      { group_id: 'mg-size', option_id: 'opt-size-l', label: 'L', price_delta: 0 },
+      { group_id: 'mg-sugar', option_id: 'opt-sugar-50', label: '50%', price_delta: 0 },
+      { group_id: 'mg-ice', option_id: 'opt-ice-regular', label: 'Regular', price_delta: 0 },
+    ],
+    total_price: 1,
+  };
+
+  it('POST /orders creates an order retrievable by id, with server-side totals', async () => {
     const response = await handleRequest(
       new Request('https://example.test/api/orders', {
         method: 'POST',
-        body: JSON.stringify({ items: [{ total_price: 10 }, { total_price: 5 }] }),
+        body: JSON.stringify({
+          store_id: 'demo',
+          mode: 'dine_in',
+          payment_mode: 'cash',
+          items: [validItem],
+          total: 1,
+        }),
       }),
     );
     expect(response.status).toBe(201);
     const order = (await response.json()) as { id: string; order_number: string; total: number };
-    expect(order.total).toBe(15);
+    expect(order.total).toBe(130);
     expect(order.order_number).toMatch(/^A\d{3}$/);
     expect((await get(`/orders/${order.id}`)).body).toEqual(order);
     expect((await get('/orders/unknown')).status).toBe(404);
   });
 
-  it('POST /orders keeps the fields sent by the client and returns them on GET', async () => {
+  it('POST /orders keeps the other fields sent by the client and returns them on GET', async () => {
     const payload = {
       store_id: 'demo',
       mode: 'take_away',
       payment_mode: 'cash',
-      items: [{ total_price: 10 }, { total_price: 5 }],
+      items: [{ ...validItem, quantity: 1, unit_base_price: 55, total_price: 65 }],
       order_number: 'A042',
       status: 'pending',
-      subtotal: 15,
-      discount: 2,
-      fees: 1,
-      total: 14,
+      subtotal: 65,
+      discount: 0,
+      fees: 0,
+      total: 65,
       created_at: '2026-05-01T10:00:00.000Z',
       note: 'Ring the bell',
     };
@@ -154,7 +174,19 @@ describe('Cloudflare Function parity with db.json', () => {
     );
     expect(response.status).toBe(201);
     const order = (await response.json()) as { id: string };
-    expect(order).toEqual({ ...payload, id: order.id });
+    expect(order).toEqual({
+      ...payload,
+      id: order.id,
+      items: [
+        {
+          ...payload.items[0],
+          selected_options: validItem.selected_options.map((o, i) => ({
+            ...o,
+            price_delta: i === 0 ? 10 : 0,
+          })),
+        },
+      ],
+    });
     expect((await get(`/orders/${order.id}`)).body).toEqual(order);
   });
 
