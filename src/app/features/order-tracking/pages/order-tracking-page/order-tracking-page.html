@@ -39,10 +39,22 @@
           <dd>{{ currentOrder.created_at | date: 'medium' }}</dd>
         </div>
       }
-      @if (currentOrder.estimated_delivery_time; as eta) {
+      @if (etaView(); as view) {
         <div>
           <dt>Estimated Time</dt>
-          <dd>{{ eta | date: 'shortTime' }}</dd>
+          <dd class="order-tracking-page__eta">
+            @if (view.target) {
+              <time [attr.datetime]="view.target.toISOString()">{{
+                view.target | date: 'shortTime'
+              }}</time>
+            }
+            <span
+              class="order-tracking-page__eta-left"
+              [class.order-tracking-page__eta-left_late]="view.late"
+              aria-live="polite"
+              >{{ view.text }}</span
+            >
+          </dd>
         </div>
       }
       @if (currentOrder.total !== undefined && currentOrder.total !== null) {
