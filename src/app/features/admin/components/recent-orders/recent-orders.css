@@ -21,3 +21,15 @@
   justify-content: space-between;
   gap: 0.5rem;
 }
+
+.recent-orders__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.recent-orders__action {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}

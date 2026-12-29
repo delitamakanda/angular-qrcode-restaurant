@@ -199,6 +199,45 @@ const publishStatus = async (
   return json(updated);
 };
 
+// `PATCH /orders/:id`: changes the status only (open on purpose: the demo admin has no auth).
+// Seed orders are read-only with D1 (409). The new state is pushed to the order's room if any.
+const patchOrder = async (
+  request: Request,
+  env: Env,
+  repository: OrderRepository,
+  id: string,
+): Promise<Response> => {
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) {
+    return badRequest('Payload too large');
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return badRequest('Invalid JSON');
+  }
+  const status =
+    typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as { status?: unknown }).status
+      : undefined;
+  if (typeof status !== 'string' || !ORDER_STATUSES.has(status)) {
+    return badRequest('Invalid status');
+  }
+  const result = await repository.update(id, { status });
+  if (result.kind === 'not_found') {
+    return notFound();
+  }
+  if (result.kind === 'read_only') {
+    return json({ message: 'This order cannot be modified' }, 409);
+  }
+  const room = roomFor(env, id);
+  if (room) {
+    await sendToRoom(room, '/publish', result.order);
+  }
+  return json(result.order);
+};
+
 /** `env` is the Pages Function environment, or directly an `OrderRepository` (tests). */
 export const handleRequest = async (
   request: Request,
@@ -234,6 +273,10 @@ export const handleRequest = async (
       return row ? json(row) : notFound();
     }
     return json(filterByQuery(rows, url.searchParams));
+  }
+
+  if (request.method === 'PATCH' && resource === 'orders' && id) {
+    return patchOrder(request, 'create' in env ? {} : env, repository, id);
   }
 
   if (request.method === 'POST' && resource === 'orders') {

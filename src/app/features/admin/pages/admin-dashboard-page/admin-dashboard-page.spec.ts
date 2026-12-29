@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { provideTaiga } from '@taiga-ui/core';
@@ -22,6 +22,9 @@ const sample = (id: string, status: Order['status'], total: number, at: string):
 
 describe('AdminDashboardPage', () => {
   const getOrders = vi.fn();
+  const updateOrderStatus = vi.fn();
+
+  let fixture: ComponentFixture<AdminDashboardPage>;
 
   async function render() {
     TestBed.configureTestingModule({
@@ -29,21 +32,24 @@ describe('AdminDashboardPage', () => {
       providers: [
         provideTaiga(),
         provideRouter([]),
-        { provide: OrderApiService, useValue: { getOrders } },
+        { provide: OrderApiService, useValue: { getOrders, updateOrderStatus } },
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { paramMap: { get: () => 'demo' } } },
         },
       ],
     });
-    const fixture = TestBed.createComponent(AdminDashboardPage);
+    fixture = TestBed.createComponent(AdminDashboardPage);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
 
-  beforeEach(() => getOrders.mockReset());
+  beforeEach(() => {
+    getOrders.mockReset();
+    updateOrderStatus.mockReset();
+  });
 
   it('renders KPIs, 6 status counters and latest orders', async () => {
     getOrders.mockReturnValue(
@@ -74,5 +80,25 @@ describe('AdminDashboardPage', () => {
     getOrders.mockReturnValue(of([sample('A1', 'ready', 10, '2026-01-01T10:00:00Z')]));
     el.querySelector<HTMLButtonElement>('[role="alert"] button')?.click();
     expect(getOrders).toHaveBeenCalledTimes(2);
+  });
+
+  it('wires the status action to the store and updates the row', async () => {
+    getOrders.mockReturnValue(of([sample('A1', 'pending', 10, '2026-01-01T10:00:00Z')]));
+    updateOrderStatus.mockReturnValue(of(sample('A1', 'accepted', 10, '2026-01-01T10:00:00Z')));
+    const el = await render();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Order A1: mark as accepted"]')?.click();
+    expect(updateOrderStatus).toHaveBeenCalledWith('A1', 'accepted');
+    fixture.detectChanges();
+    expect(el.querySelector('.recent-orders__item')?.textContent).toContain('Accepted');
+  });
+
+  it('shows an alert when the update fails', async () => {
+    getOrders.mockReturnValue(of([sample('A1', 'pending', 10, '2026-01-01T10:00:00Z')]));
+    updateOrderStatus.mockReturnValue(throwError(() => new Error('x')));
+    const el = await render();
+    el.querySelector<HTMLButtonElement>('button[aria-label="Order A1: cancel"]')?.click();
+    fixture.detectChanges();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('A1');
+    expect(el.querySelector('.recent-orders__item')?.textContent).toContain('Pending');
   });
 });

@@ -3,6 +3,7 @@ import { OrderApiService } from '@app/core/api/order-api.service';
 import {
   IN_PROGRESS_ORDER_STATUSES,
   ORDER_STATUS_LABELS,
+  nextStatuses,
 } from '@app/core/constants/order.constants';
 import { Order, OrderStatus } from '@app/core/models/order.model';
 
@@ -44,11 +45,19 @@ export class AdminDashboardStore {
   private readonly _orders = signal<readonly Order[]>([]);
   private readonly _loading = signal(false);
   private readonly _error = signal<string | null>(null);
+  private readonly _updatingIds = signal<ReadonlySet<string>>(new Set());
+  private readonly _updateError = signal<string | null>(null);
+  private readonly _announcement = signal('');
   private requestId = 0;
 
   readonly orders = this._orders.asReadonly();
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
+  /** Ids of the orders whose status update is in flight. */
+  readonly updatingIds = this._updatingIds.asReadonly();
+  readonly updateError = this._updateError.asReadonly();
+  /** Screen-reader message describing the last successful status change. */
+  readonly announcement = this._announcement.asReadonly();
 
   readonly kpis = computed<DashboardKpis>(() => {
     const orders = this._orders();
@@ -88,8 +97,47 @@ export class AdminDashboardStore {
       .map((order) => ({ ...order, status: statusOf(order) })),
   );
 
+  updateStatus(orderId: string, status: OrderStatus): void {
+    const order = this._orders().find((entry) => entry.id === orderId);
+    if (!order || this._updatingIds().has(orderId)) return;
+    if (!nextStatuses(statusOf(order)).includes(status)) return;
+    const currentRequest = this.requestId;
+    this._updateError.set(null);
+    this._updatingIds.update((ids) => new Set(ids).add(orderId));
+    const done = () => {
+      this._updatingIds.update((ids) => {
+        const next = new Set(ids);
+        next.delete(orderId);
+        return next;
+      });
+    };
+    this.orderApi.updateOrderStatus(orderId, status).subscribe({
+      next: (updated) => {
+        // A `load()` for another store may have replaced the list meanwhile.
+        if (currentRequest !== this.requestId) return;
+        this._orders.update((orders) =>
+          orders.map((entry) =>
+            entry.id === orderId ? { ...entry, status: updated.status } : entry,
+          ),
+        );
+        this._announcement.set(
+          `Order ${order.order_number}: ${ORDER_STATUS_LABELS[updated.status]}`,
+        );
+        done();
+      },
+      error: () => {
+        if (currentRequest !== this.requestId) return;
+        this._updateError.set(`Could not update order ${order.order_number}. Try again.`);
+        done();
+      },
+    });
+  }
+
   load(storeId: string): void {
     const currentRequest = ++this.requestId;
+    this._updatingIds.set(new Set());
+    this._updateError.set(null);
+    this._announcement.set('');
     this._error.set(null);
     this._loading.set(true);
     this.orderApi.getOrders(storeId).subscribe({

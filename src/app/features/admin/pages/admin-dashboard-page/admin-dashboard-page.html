@@ -16,6 +16,11 @@
     }
   </div>
 
+  <p class="admin-page__sr-only" aria-live="polite">{{ store.announcement() }}</p>
+  @if (store.updateError()) {
+    <p role="alert" class="admin-page__error">{{ store.updateError() }}</p>
+  }
+
   @if (loaded()) {
     @if (store.orders().length === 0) {
       <app-empty-state title="No orders" />
@@ -37,7 +42,11 @@
 
       <section aria-labelledby="admin-recent-title">
         <h2 id="admin-recent-title">Latest orders</h2>
-        <app-recent-orders [orders]="store.recentOrders()" />
+        <app-recent-orders
+          [orders]="store.recentOrders()"
+          [busyIds]="store.updatingIds()"
+          (statusChange)="store.updateStatus($event.orderId, $event.status)"
+        />
       </section>
     }
   }

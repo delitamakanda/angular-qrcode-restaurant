@@ -14,6 +14,25 @@
         }
         · <strong>{{ order.total | currencyFormat }}</strong>
       </span>
+      @if (nextStatuses(order.status).length > 0) {
+        <span class="recent-orders__actions">
+          @for (status of nextStatuses(order.status); track $index) {
+            <button
+              tuiButton
+              type="button"
+              size="m"
+              [appearance]="status === 'cancelled' ? 'secondary' : 'primary'"
+              class="recent-orders__action"
+              [attr.aria-label]="actionLabel(order, status)"
+              [attr.aria-busy]="busyIds().has(order.id)"
+              [disabled]="busyIds().has(order.id)"
+              (click)="statusChange.emit({ orderId: order.id, status })"
+            >
+              {{ buttonText(status) }}
+            </button>
+          }
+        </span>
+      }
     </li>
   }
 </ul>

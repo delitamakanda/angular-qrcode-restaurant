@@ -25,3 +25,22 @@ describe('OrderApiService.getOrders', () => {
     http.verify();
   });
 });
+
+describe('OrderApiService.updateOrderStatus', () => {
+  it('PATCHes the status of the order', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: APP_TOKEN_CONFIG, useValue: { BASE_API_URL: '/api' } },
+      ],
+    });
+    const http = TestBed.inject(HttpTestingController);
+    TestBed.inject(OrderApiService).updateOrderStatus('o1', 'accepted').subscribe();
+    const req = http.expectOne('/api/orders/o1');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ status: 'accepted' });
+    req.flush({});
+    http.verify();
+  });
+});
