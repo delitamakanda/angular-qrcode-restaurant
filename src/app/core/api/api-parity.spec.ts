@@ -237,7 +237,7 @@ describe('Cloudflare Function parity with db.json', () => {
         expect((await handleRequest(request, env)).status).toBe(404);
       });
 
-      it('seeds the room with the order, then forwards the upgrade to the order room', async () => {
+      it('re-syncs the room with the stored order, then forwards the upgrade to the order room', async () => {
         const request = ws({ Upgrade: 'websocket' });
         const response = await handleRequest(request, env);
 
@@ -245,7 +245,7 @@ describe('Cloudflare Function parity with db.json', () => {
         expect(idFromName).toHaveBeenCalledWith('order-1001');
         expect(getRoom).toHaveBeenCalledWith('id:order-1001');
         const [seed, upgrade] = fetchRoom.mock.calls.map(([r]) => r);
-        expect(new URL(seed.url).pathname).toBe('/seed');
+        expect(new URL(seed.url).pathname).toBe('/sync');
         expect(await seed.json()).toEqual(db.orders[0]);
         expect(upgrade).toBe(request);
       });
@@ -258,33 +258,70 @@ describe('Cloudflare Function parity with db.json', () => {
       ORDER_STATUS_TOKEN: 's3cret',
       ORDER_ROOM: { idFromName: (name: string) => name, get: () => ({ fetch: fetchRoom }) },
     };
-    const post = (body: unknown, token = 's3cret') =>
-      new Request('https://example.test/api/orders/order-1001/status', {
+    const post = (id: string, body: unknown, token = 's3cret') =>
+      new Request(`https://example.test/api/orders/${id}/status`, {
         method: 'POST',
         headers: { authorization: `Bearer ${token}` },
         body: JSON.stringify(body),
       });
+    // These seed orders are `pending` and only touched by this block (the fallback repository is shared).
+    const [first, second, fourth] = ['ktBo_f_8iWg', 'N2pfIgQ7fiM', '8HmqhL0kczs'];
 
-    beforeEach(() => fetchRoom.mockReset().mockResolvedValue(new Response(null, { status: 204 })));
+    beforeEach(() => {
+      fetchRoom.mockReset().mockResolvedValue(new Response(null, { status: 204 }));
+      vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    });
+    afterEach(() => vi.restoreAllMocks());
 
-    it('is disabled (404) without the room binding and token', async () => {
-      expect((await handleRequest(post({ status: 'ready' }))).status).toBe(404);
+    it('is open without any binding or secret (local)', async () => {
+      const response = await handleRequest(post('WS6TrLY6Bik', { status: 'accepted' }, ''));
+      expect(response.status).toBe(200);
     });
 
-    it('rejects a wrong token and an invalid status', async () => {
-      expect((await handleRequest(post({ status: 'ready' }, 'nope'), env)).status).toBe(401);
-      expect((await handleRequest(post({ status: 'burnt' }), env)).status).toBe(400);
+    it('refuses writes without a valid credential in deployment', async () => {
+      expect((await handleRequest(post(first, { status: 'accepted' }, 'nope'), env)).status).toBe(
+        401,
+      );
+      const noSecret = { ORDER_ROOM: env.ORDER_ROOM };
+      expect((await handleRequest(post(first, { status: 'accepted' }), noSecret)).status).toBe(403);
       expect(fetchRoom).not.toHaveBeenCalled();
     });
 
-    it('publishes the updated order to the room', async () => {
-      const response = await handleRequest(post({ status: 'ready' }), env);
+    it('rejects an unknown status (400), an unknown order (404) and a bad transition (409)', async () => {
+      expect((await handleRequest(post(first, { status: 'burnt' }), env)).status).toBe(400);
+      expect((await handleRequest(post('unknown', { status: 'accepted' }), env)).status).toBe(404);
+      expect((await handleRequest(post(first, { status: 'ready' }), env)).status).toBe(409);
+      expect(fetchRoom).not.toHaveBeenCalled();
+    });
+
+    it('persists the status, then publishes it to the room', async () => {
+      const response = await handleRequest(post(first, { status: 'accepted' }), env);
+      const stored = db.orders.find((order) => order.id === first);
 
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ ...db.orders[0], status: 'ready' });
+      expect(await response.json()).toEqual({ ...stored, status: 'accepted' });
       const [publish] = fetchRoom.mock.calls[0];
       expect(new URL(publish.url).pathname).toBe('/publish');
-      expect(await publish.json()).toEqual({ ...db.orders[0], status: 'ready' });
+      expect(await publish.json()).toEqual({ ...stored, status: 'accepted' });
+      const polled = await handleRequest(new Request(`https://example.test/api/orders/${first}`));
+      expect(((await polled.json()) as { status: string }).status).toBe('accepted');
+    });
+
+    it('keeps the persisted status and answers 200 when the broadcast throws or is not 2xx', async () => {
+      fetchRoom.mockRejectedValueOnce(new Error('boom'));
+      expect((await handleRequest(post(second, { status: 'accepted' }), env)).status).toBe(200);
+      fetchRoom.mockResolvedValueOnce(new Response(null, { status: 500 }));
+      expect((await handleRequest(post(second, { status: 'preparing' }), env)).status).toBe(200);
+
+      const polled = await handleRequest(new Request(`https://example.test/api/orders/${second}`));
+      expect(((await polled.json()) as { status: string }).status).toBe('preparing');
+      expect(console.error).toHaveBeenCalledTimes(2);
+    });
+
+    it('refuses to leave a final status', async () => {
+      await handleRequest(post(fourth, { status: 'cancelled' }), env);
+      expect((await handleRequest(post(fourth, { status: 'pending' }), env)).status).toBe(409);
+      expect((await handleRequest(post(fourth, { status: 'cancelled' }), env)).status).toBe(409);
     });
   });
 
@@ -301,14 +338,30 @@ describe('Cloudflare Function parity with db.json', () => {
 
     it('updates the status, returns the order and persists it for a later GET', async () => {
       const repository = createMemoryOrderRepository(db.orders);
-      const response = await patch(repository, 'order-1001', JSON.stringify({ status: 'ready' }));
+      const response = await patch(
+        repository,
+        'order-1001',
+        JSON.stringify({ status: 'preparing' }),
+      );
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ ...db.orders[0], status: 'ready' });
+      expect(await response.json()).toEqual({ ...db.orders[0], status: 'preparing' });
       const next = await handleRequest(
         new Request('https://example.test/api/orders/order-1001'),
         repository,
       );
-      expect(await next.json()).toEqual({ ...db.orders[0], status: 'ready' });
+      expect(await next.json()).toEqual({ ...db.orders[0], status: 'preparing' });
+    });
+
+    it('rejects a forbidden transition with 409 and leaves the order untouched', async () => {
+      const repository = createMemoryOrderRepository(db.orders);
+      for (const status of ['ready', 'pending', 'accepted', 'completed']) {
+        expect((await patch(repository, 'order-1001', JSON.stringify({ status }))).status).toBe(
+          409,
+        );
+      }
+      expect((await repository.get('order-1001'))?.['status']).toBe('accepted');
+      await patch(repository, 'order-1001', '{"status":"cancelled"}');
+      expect((await patch(repository, 'order-1001', '{"status":"accepted"}')).status).toBe(409);
     });
 
     it('rejects an invalid status and invalid JSON with 400', async () => {

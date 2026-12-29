@@ -6,6 +6,7 @@ import {
   type OrderRepository,
   type Row,
 } from './_order-repository';
+import { canTransition, isOrderStatus, type OrderStatusName } from './_order-status';
 import { validateOrderPayload, type ValidationDb } from './_validation';
 
 type DbOrder = (typeof db.orders)[number];
@@ -144,15 +145,6 @@ const resolveRepository = (env: Env | OrderRepository): OrderRepository => {
   return env.ORDERS_DB ? createD1OrderRepository(env.ORDERS_DB, seedOrders) : fallbackRepository;
 };
 
-const ORDER_STATUSES = new Set([
-  'pending',
-  'accepted',
-  'preparing',
-  'ready',
-  'cancelled',
-  'completed',
-]);
-
 const roomFor = (env: Env, orderId: string) =>
   env.ORDER_ROOM?.get(env.ORDER_ROOM.idFromName(orderId));
 
@@ -180,51 +172,34 @@ const connectToRoom = async (
   if (!order) {
     return notFound();
   }
-  await sendToRoom(room, '/seed', order);
+  // The repository is the source of truth: re-sync the room (without closing open sockets
+  // on a terminal status) so that the first message equals what polling returns.
+  await sendToRoom(room, '/sync', order);
   return room.fetch(request);
 };
 
-// `POST /orders/:id/status`: demo/back-office hook that pushes a new status to the room.
-// Disabled (404) unless both ORDER_ROOM and ORDER_STATUS_TOKEN are configured.
-const publishStatus = async (
-  request: Request,
-  env: Env,
-  repository: OrderRepository,
-  id: string,
-): Promise<Response> => {
-  const room = roomFor(env, id);
-  if (!room || !env.ORDER_STATUS_TOKEN) {
-    return notFound();
+// Deployed = at least one Cloudflare binding/secret is present. Without any (tests, local
+// `wrangler pages dev` without config) writes stay open, like json-server.
+const isDeployed = (env: Env): boolean =>
+  Boolean(env.ORDERS_DB || env.ORDER_ROOM || env.ORDER_STATUS_TOKEN);
+
+// Status writes in deployment need `Authorization: Bearer <ORDER_STATUS_TOKEN>`. Fail closed:
+// a deployment without the secret refuses every write (403). The secret never reaches the
+// Angular bundle; the public demo dashboard is therefore read-only until access is configured.
+const authorizeWrite = (request: Request, env: Env): Response | undefined => {
+  if (!isDeployed(env)) {
+    return undefined;
+  }
+  if (!env.ORDER_STATUS_TOKEN) {
+    return json({ message: 'Order updates are disabled' }, 403);
   }
   if (request.headers.get('authorization') !== `Bearer ${env.ORDER_STATUS_TOKEN}`) {
     return json({ message: 'Unauthorized' }, 401);
   }
-  let status: unknown;
-  try {
-    status = ((await request.json()) as { status?: unknown } | null)?.status;
-  } catch {
-    return badRequest('Invalid JSON');
-  }
-  if (typeof status !== 'string' || !ORDER_STATUSES.has(status)) {
-    return badRequest('Invalid status');
-  }
-  const order = await repository.get(id);
-  if (!order) {
-    return notFound();
-  }
-  const updated = { ...order, status };
-  await sendToRoom(room, '/publish', updated);
-  return json(updated);
+  return undefined;
 };
 
-// `PATCH /orders/:id`: changes the status only (open on purpose: the demo admin has no auth).
-// Seed orders are read-only with D1 (409). The new state is pushed to the order's room if any.
-const patchOrder = async (
-  request: Request,
-  env: Env,
-  repository: OrderRepository,
-  id: string,
-): Promise<Response> => {
+const readStatus = async (request: Request): Promise<Response | { status: OrderStatusName }> => {
   const text = await request.text();
   if (text.length > MAX_BODY_CHARS) {
     return badRequest('Payload too large');
@@ -235,25 +210,69 @@ const patchOrder = async (
   } catch {
     return badRequest('Invalid JSON');
   }
-  const status =
-    typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as { status?: unknown }).status
-      : undefined;
-  if (typeof status !== 'string' || !ORDER_STATUSES.has(status)) {
-    return badRequest('Invalid status');
+  const status = isRecord(parsed) ? parsed['status'] : undefined;
+  return isOrderStatus(status) ? { status } : badRequest('Invalid status');
+};
+
+// Single path for every status change: validate the transition, persist, then broadcast.
+// A broadcast failure never fails the request: the repository is the source of truth and the
+// room is re-synced on the next connection.
+const changeStatus = async (
+  env: Env,
+  repository: OrderRepository,
+  id: string,
+  status: OrderStatusName,
+): Promise<Response> => {
+  const current = await repository.get(id);
+  if (!current) {
+    return notFound();
   }
-  const result = await repository.update(id, { status });
+  // Seed orders may have no status: they count as `pending` (no compare-and-set for them).
+  const stored = typeof current['status'] === 'string' ? current['status'] : undefined;
+  const from = stored ?? 'pending';
+  if (!canTransition(from, status)) {
+    return json({ message: `Cannot change an order from "${from}" to "${status}"` }, 409);
+  }
+  const result = await repository.update(id, { status }, stored);
   if (result.kind === 'not_found') {
     return notFound();
   }
   if (result.kind === 'read_only') {
     return json({ message: 'This order cannot be modified' }, 409);
   }
+  if (result.kind === 'conflict') {
+    return json({ message: 'The order was modified meanwhile, reload it' }, 409);
+  }
   const room = roomFor(env, id);
   if (room) {
-    await sendToRoom(room, '/publish', result.order);
+    try {
+      const response = await sendToRoom(room, '/publish', result.order);
+      if (!response.ok) {
+        console.error(`Order room broadcast failed for ${id}: HTTP ${response.status}`);
+      }
+    } catch (error) {
+      console.error(`Order room broadcast failed for ${id}`, error);
+    }
   }
   return json(result.order);
+};
+
+// `POST /orders/:id/status` and `PATCH /orders/:id`: same authenticated, validated path.
+const updateOrderStatus = async (
+  request: Request,
+  env: Env,
+  repository: OrderRepository,
+  id: string,
+): Promise<Response> => {
+  const denied = authorizeWrite(request, env);
+  if (denied) {
+    return denied;
+  }
+  const parsed = await readStatus(request);
+  if (parsed instanceof Response) {
+    return parsed;
+  }
+  return changeStatus(env, repository, id, parsed.status);
 };
 
 /** `env` is the Pages Function environment, or directly an `OrderRepository` (tests). */
@@ -275,7 +294,7 @@ export const handleRequest = async (
       return connectToRoom(request, roomEnv, repository, id);
     }
     if (action === 'status' && request.method === 'POST') {
-      return publishStatus(request, roomEnv, repository, id);
+      return updateOrderStatus(request, roomEnv, repository, id);
     }
     return notFound();
   }
@@ -294,7 +313,7 @@ export const handleRequest = async (
   }
 
   if (request.method === 'PATCH' && resource === 'orders' && id) {
-    return patchOrder(request, 'create' in env ? {} : env, repository, id);
+    return updateOrderStatus(request, 'create' in env ? {} : env, repository, id);
   }
 
   if (request.method === 'POST' && resource === 'orders') {

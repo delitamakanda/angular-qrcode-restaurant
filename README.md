@@ -166,11 +166,16 @@ On Cloudflare, one `OrderRoom` Durable Object per order keeps the latest order a
 
 ```bash
 npx wrangler deploy --config workers/order-room/wrangler.toml   # then uncomment [[durable_objects.bindings]] in wrangler.toml
-npx wrangler pages secret put ORDER_STATUS_TOKEN                  # optional: enables the status endpoint below
+npx wrangler pages secret put ORDER_STATUS_TOKEN                  # required to change order statuses
 curl -X POST -H "Authorization: Bearer $TOKEN" -d '{"status":"preparing"}' https://<site>/api/orders/<id>/status
 ```
 
-`POST /api/orders/:id/status` (disabled unless `ORDER_ROOM` and `ORDER_STATUS_TOKEN` are set) pushes a new status to the room; sockets are closed on `completed` / `cancelled`. It does not update the stored order, so polling clients still read the previous status.
+Every status change (`PATCH /api/orders/:id` and `POST /api/orders/:id/status`) follows the same path: authenticate, validate the transition, **persist**, then broadcast to the room.
+
+- Transitions are strictly the next step of `pending → accepted → preparing → ready → completed`, or `cancelled` from any non-final status. A forbidden transition (including from `completed`/`cancelled`, or to the same status) answers `409`, an unknown status `400`, an unknown order `404`. The table lives in `functions/api/_order-status.ts`; `order.constants.spec.ts` fails if the client copy diverges.
+- In deployment (as soon as `ORDERS_DB`, `ORDER_ROOM` or `ORDER_STATUS_TOKEN` is bound) writes require `Authorization: Bearer $ORDER_STATUS_TOKEN`: `401` for a wrong token, `403` when the secret is not set (fail closed). The secret is never embedded in the Angular bundle, so the deployed dashboard is read-only (it shows a "read-only" message) until an access layer (e.g. Cloudflare Access in front of `/admin`) is configured; this is not part of this repo yet. Locally (no binding) writes stay open.
+- A broadcast failure after persistence is logged and ignored (`200`): the database is the source of truth, and the room is re-synced from it on every WebSocket connection, so WebSocket and polling clients see the same status.
+- Parity gap: json-server cannot refuse invalid transitions (`409`) or authenticate; locally only the dashboard's own client-side checks apply.
 
 To compare both environments (needs `jq`, mock API running on `:3000`):
 

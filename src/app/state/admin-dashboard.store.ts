@@ -38,6 +38,18 @@ function totalOf(order: {
   );
 }
 
+/** Distinct messages for a refused write (401/403), a refused transition (409) and the rest. */
+function updateErrorMessage(orderNumber: string, error: unknown): string {
+  const httpStatus = (error as { status?: unknown } | null)?.status;
+  if (httpStatus === 401 || httpStatus === 403) {
+    return `Order ${orderNumber} is read-only: you are not allowed to change its status.`;
+  }
+  if (httpStatus === 409) {
+    return `Order ${orderNumber} can no longer be changed this way. Reload the list.`;
+  }
+  return `Could not update order ${orderNumber}. Try again.`;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AdminDashboardStore {
   private readonly orderApi = inject(OrderApiService);
@@ -125,9 +137,9 @@ export class AdminDashboardStore {
         );
         done();
       },
-      error: () => {
+      error: (error: unknown) => {
         if (currentRequest !== this.requestId) return;
-        this._updateError.set(`Could not update order ${order.order_number}. Try again.`);
+        this._updateError.set(updateErrorMessage(order.order_number, error));
         done();
       },
     });

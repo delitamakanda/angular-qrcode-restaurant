@@ -62,3 +62,20 @@ test('admin can move an order from pending to accepted', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Order D-1: mark as preparing' })).toBeVisible();
   await expect(page.getByText('Accepted').first()).toBeVisible();
 });
+
+test('admin keeps the previous status and announces an error when the write is refused', async ({
+  page,
+}) => {
+  await page.route(/\/orders\?store_id=demo$/, (route) =>
+    route.fulfill({ json: [order('D-1', 'pending', 10, '2026-01-01T10:00:00Z')] }),
+  );
+  await page.route(/\/orders\/D-1$/, (route) =>
+    route.fulfill({ status: 403, json: { message: 'Order updates are disabled' } }),
+  );
+  await page.goto('/store/demo/admin');
+
+  await page.getByRole('button', { name: 'Order D-1: mark as accepted' }).click({ timeout: 15000 });
+
+  await expect(page.getByRole('alert')).toContainText('read-only');
+  await expect(page.getByRole('button', { name: 'Order D-1: mark as accepted' })).toBeEnabled();
+});

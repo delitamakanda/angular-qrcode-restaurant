@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { NotificationService } from '@app/core/services/notification.service';
 import { catchError, throwError } from 'rxjs';
 
-/** Set to `true` on a request whose failure is expected and must not raise an error toast. */
+/** Set to `true` on a request whose caller handles failures itself and must not raise an error toast (401/403/409 keep their `HttpErrorResponse`). */
 export const SKIP_ERROR_NOTIFICATION = new HttpContextToken<boolean>(() => false);
 
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
@@ -15,8 +15,13 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       if (error.status === 422) {
         return throwError(() => error);
       }
+      const silent = req.context.get(SKIP_ERROR_NOTIFICATION);
+      // Refused (401/403) or conflicting (409) writes: a silent caller needs the HTTP status.
+      if (silent && [401, 403, 409].includes(error.status)) {
+        return throwError(() => error);
+      }
       console.error(`HTTP ${String(error.status)} on ${req.method} ${req.url}`, error);
-      if (!req.context.get(SKIP_ERROR_NOTIFICATION)) {
+      if (!silent) {
         notifications.error(
           error.status === 404 ? 'Page not found.' : 'An error occurred, please try again.',
         );

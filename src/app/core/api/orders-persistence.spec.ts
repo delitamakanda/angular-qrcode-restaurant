@@ -40,7 +40,7 @@ const get = (path: string, env: OrderRepository | { ORDERS_DB: D1Like }) =>
   handleRequest(new Request(`https://example.test/api${path}`), env);
 
 // Minimal in-memory D1 double handling the four statements used by the repository.
-const createFakeD1 = (): D1Like => {
+const createFakeD1 = (failUpdates = false): D1Like => {
   const stored: { id: string; data: string }[] = [];
   let counter = 0;
   return {
@@ -48,6 +48,13 @@ const createFakeD1 = (): D1Like => {
       const statement = (values: unknown[]) => ({
         all: () => Promise.resolve({ results: stored.map((row) => ({ data: row.data })) } as never),
         first: () => {
+          if (query.startsWith('UPDATE orders')) {
+            // compare-and-set: SET data = ? WHERE id = ? AND data = ? RETURNING id
+            if (failUpdates) return Promise.reject(new Error('db down'));
+            const row = stored.find((entry) => entry.id === values[1] && entry.data === values[2]);
+            if (row) row.data = values[0] as string;
+            return Promise.resolve((row ? { id: row.id } : null) as never);
+          }
           if (query.startsWith('UPDATE')) {
             return Promise.resolve({ value: ++counter } as never);
           }
@@ -55,11 +62,6 @@ const createFakeD1 = (): D1Like => {
           return Promise.resolve((row ? { data: row.data } : null) as never);
         },
         run: () => {
-          if (query.startsWith('UPDATE orders')) {
-            const row = stored.find((entry) => entry.id === values[1]);
-            if (row) row.data = values[0] as string;
-            return Promise.resolve();
-          }
           stored.push({ id: values[0] as string, data: values[1] as string });
           return Promise.resolve();
         },
@@ -125,12 +127,13 @@ describe('orders persistence', () => {
     });
 
     it('updates a created order and refuses seed orders with 409', async () => {
-      const env = { ORDERS_DB: createFakeD1() };
+      const env = { ORDERS_DB: createFakeD1(), ORDER_STATUS_TOKEN: 't' };
       const created = (await (await post(valid(), env)).json()) as Order;
-      const patch = (id: string) =>
+      const patch = (id: string, token = 't') =>
         handleRequest(
           new Request(`https://example.test/api/orders/${id}`, {
             method: 'PATCH',
+            headers: { authorization: `Bearer ${token}` },
             body: JSON.stringify({ status: 'accepted' }),
           }),
           env,
@@ -142,6 +145,65 @@ describe('orders persistence', () => {
       });
       expect((await patch(seed[0].id)).status).toBe(409);
       expect((await patch('unknown')).status).toBe(404);
+      expect((await patch(created.id, 'bad')).status).toBe(401);
+    });
+
+    it('refuses an invalid transition and rolls nothing forward', async () => {
+      const env = { ORDERS_DB: createFakeD1(), ORDER_STATUS_TOKEN: 't' };
+      const created = (await (await post(valid(), env)).json()) as Order;
+      const patch = (status: string) =>
+        handleRequest(
+          new Request(`https://example.test/api/orders/${created.id}`, {
+            method: 'PATCH',
+            headers: { authorization: 'Bearer t' },
+            body: JSON.stringify({ status }),
+          }),
+          env,
+        );
+      expect((await patch('ready')).status).toBe(409);
+      expect(
+        ((await (await get(`/orders/${created.id}`, env)).json()) as { status: string }).status,
+      ).toBe('pending');
+    });
+
+    it('reports a concurrent update as 409 (compare-and-set)', async () => {
+      const repository = createD1OrderRepository(createFakeD1(), seed);
+      const created = await repository.create((n) => ({ id: 'cas', status: 'pending', n }));
+      expect(await repository.update(created.id, { status: 'accepted' }, 'pending')).toMatchObject({
+        kind: 'updated',
+      });
+      expect(await repository.update(created.id, { status: 'accepted' }, 'pending')).toEqual({
+        kind: 'conflict',
+      });
+      expect(
+        await repository.update(created.id, { status: 'cancelled' }, 'accepted'),
+      ).toMatchObject({ kind: 'updated' });
+    });
+
+    it('broadcasts nothing and fails when persistence fails', async () => {
+      const fetchRoom = vi.fn<(request: Request) => Promise<Response>>();
+      const d1 = createFakeD1();
+      const created = (await (await post(valid(), { ORDERS_DB: d1 })).json()) as Order;
+      const failing = createFakeD1(true);
+      // Reuse the created row in a D1 whose UPDATE fails.
+      const rows = await d1.prepare('SELECT data FROM orders').all<{ data: string }>();
+      await failing.prepare('INSERT').bind(created.id, rows.results[0].data).run();
+      const env = {
+        ORDERS_DB: failing,
+        ORDER_STATUS_TOKEN: 't',
+        ORDER_ROOM: { idFromName: (n: string) => n, get: () => ({ fetch: fetchRoom }) },
+      };
+      await expect(
+        handleRequest(
+          new Request(`https://example.test/api/orders/${created.id}`, {
+            method: 'PATCH',
+            headers: { authorization: 'Bearer t' },
+            body: JSON.stringify({ status: 'accepted' }),
+          }),
+          env,
+        ),
+      ).rejects.toThrow('db down');
+      expect(fetchRoom).not.toHaveBeenCalled();
     });
 
     it('numbers orders after the seed, like the in-memory repository', async () => {

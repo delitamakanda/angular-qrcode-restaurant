@@ -31,6 +31,13 @@ describe('errorInterceptor', () => {
     expect(error).not.toHaveBeenCalled();
   });
 
+  it.each([401, 403, 409])('keeps the HTTP error of a silent request for %i', async (status) => {
+    const silent = req.clone({ context: new HttpContext().set(SKIP_ERROR_NOTIFICATION, true) });
+
+    expect(await run(status, silent)).toMatchObject({ status });
+    expect(error).not.toHaveBeenCalled();
+  });
+
   it.each([
     [404, 'Page not found'],
     [500, 'Internal server error'],

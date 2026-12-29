@@ -57,6 +57,8 @@ export class OrderRoom {
   }
 
   /**
+   * - `POST /sync`: stores the order (the database is the source of truth) and pushes it to the
+   *   connected clients only if it changed, without closing their sockets.
    * - `POST /seed`: stores the order only if the room has none yet.
    * - `POST /publish`: stores the order and broadcasts it to every client.
    * - `Upgrade: websocket` (any other request): accepts the socket and sends the current order.
@@ -64,7 +66,10 @@ export class OrderRoom {
    */
   async fetch(request: Request): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (request.method === 'POST' && (pathname === '/seed' || pathname === '/publish')) {
+    if (
+      request.method === 'POST' &&
+      (pathname === '/seed' || pathname === '/publish' || pathname === '/sync')
+    ) {
       let order: unknown;
       try {
         order = await request.json();
@@ -76,6 +81,8 @@ export class OrderRoom {
       }
       if (pathname === '/publish') {
         await this.publish(order);
+      } else if (pathname === '/sync') {
+        await this.sync(order);
       } else if ((await this.state.storage.get(STORAGE_KEY)) === undefined) {
         await this.state.storage.put(STORAGE_KEY, order);
       }
@@ -99,6 +106,14 @@ export class OrderRoom {
       }
     }
     return new Response(null, { status: 101, webSocket: client } as ResponseInit);
+  }
+
+  private async sync(order: RoomOrder): Promise<void> {
+    const previous = await this.state.storage.get<RoomOrder>(STORAGE_KEY);
+    await this.state.storage.put(STORAGE_KEY, order);
+    if (previous && JSON.stringify(previous) === JSON.stringify(order)) return;
+    const message = JSON.stringify(order);
+    for (const socket of this.state.getWebSockets()) socket.send(message);
   }
 
   private async publish(order: RoomOrder): Promise<void> {
