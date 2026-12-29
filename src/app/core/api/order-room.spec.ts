@@ -75,6 +75,27 @@ describe('OrderRoom Durable Object', () => {
     expect(accepted[0].send).toHaveBeenCalledWith(JSON.stringify(order('ready')));
   });
 
+  it('re-syncs a stale room from the database on /sync, without closing open sockets', async () => {
+    await post('/publish', order('pending'));
+    await upgrade();
+    await post('/sync', order('completed'));
+
+    expect(accepted[0].send).toHaveBeenLastCalledWith(JSON.stringify(order('completed')));
+    expect(accepted[0].close).not.toHaveBeenCalled();
+    await upgrade();
+    expect(accepted[1].send).toHaveBeenCalledWith(JSON.stringify(order('completed')));
+    expect(accepted[1].close).toHaveBeenCalledWith(1000, 'Order closed');
+  });
+
+  it('does not resend an unchanged order on /sync', async () => {
+    await post('/publish', order('ready'));
+    await upgrade();
+    accepted[0].send.mockClear();
+    await post('/sync', order('ready'));
+
+    expect(accepted[0].send).not.toHaveBeenCalled();
+  });
+
   it('broadcasts each published order to every connected client', async () => {
     await upgrade();
     await upgrade();

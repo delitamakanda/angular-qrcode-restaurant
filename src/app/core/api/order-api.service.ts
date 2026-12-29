@@ -31,6 +31,12 @@ export class OrderApiService {
   }
 
   updateOrderStatus(orderId: string, status: OrderStatus): Observable<Order> {
-    return this.http.patch<Order>(`${this.config.BASE_API_URL}/orders/${orderId}`, { status });
+    // 401/403/409 are explained by the dashboard, not by a generic toast.
+    const context = new HttpContext().set(SKIP_ERROR_NOTIFICATION, true);
+    return this.http.patch<Order>(
+      `${this.config.BASE_API_URL}/orders/${orderId}`,
+      { status },
+      { context },
+    );
   }
 }

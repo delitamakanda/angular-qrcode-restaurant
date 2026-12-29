@@ -163,6 +163,19 @@ describe('AdminDashboardStore', () => {
       expect(store.updatingIds().size).toBe(0);
     });
 
+    it.each([
+      [401, 'read-only'],
+      [403, 'read-only'],
+      [409, 'can no longer'],
+    ])('keeps the status with a distinct message on HTTP %i', (status, text) => {
+      const store = loaded();
+      updateOrderStatus.mockReturnValue(throwError(() => ({ status })));
+      store.updateStatus('a', 'accepted');
+      expect(store.recentOrders().find((o) => o.id === 'a')?.status).toBe('pending');
+      expect(store.updateError()).toContain(text);
+      expect(store.updatingIds().size).toBe(0);
+    });
+
     it('refuses invalid transitions without any HTTP call', () => {
       const store = loaded();
       store.updateStatus('b', 'pending');
