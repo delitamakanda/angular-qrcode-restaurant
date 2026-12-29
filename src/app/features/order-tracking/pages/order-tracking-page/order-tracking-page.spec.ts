@@ -86,7 +86,7 @@ describe('OrderTrackingPage', () => {
 
     expect(root.querySelectorAll('app-order-status-timeline li')).toHaveLength(5);
     expect(root.querySelector('[aria-current="step"]')?.textContent).toContain('Accepted');
-    expect(root.querySelectorAll('[role="status"]')).toHaveLength(1);
+    expect(root.querySelectorAll('.order-tracking-page__status [role="status"]')).toHaveLength(1);
   });
 
   it('tolerates missing status, number, total and date', async () => {
@@ -165,6 +165,27 @@ describe('OrderTrackingPage', () => {
       harness.detectChanges();
       expect(eta(root)).toContain('in 14 min');
       expect(getOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not poll the API nor announce each tick, only the late state', async () => {
+      getOrder.mockReturnValue(of(ORDER));
+      const harness = await render();
+      const root = el(harness);
+      const status = () => root.querySelector('.order-tracking-page__visually-hidden');
+      expect(root.querySelector('.order-tracking-page__eta-left')?.hasAttribute('aria-live')).toBe(
+        false,
+      );
+      expect(status()?.textContent.trim()).toBe('');
+
+      vi.advanceTimersByTime(5 * 60_000);
+      harness.detectChanges();
+      expect(status()?.textContent.trim()).toBe('');
+
+      vi.advanceTimersByTime(12 * 60_000);
+      harness.detectChanges();
+      expect(status()?.textContent.trim()).toBe('Your order is running late');
+      expect(getOrder).toHaveBeenCalledTimes(1);
+      expect(watchOrder).toHaveBeenCalledTimes(1);
     });
 
     it('turns late once the target has passed', async () => {

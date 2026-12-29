@@ -51,9 +51,11 @@
             <span
               class="order-tracking-page__eta-left"
               [class.order-tracking-page__eta-left_late]="view.late"
-              aria-live="polite"
               >{{ view.text }}</span
             >
+            <span class="order-tracking-page__visually-hidden" role="status">{{
+              view.late ? 'Your order is running late' : ''
+            }}</span>
           </dd>
         </div>
       }
