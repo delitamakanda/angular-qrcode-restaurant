@@ -183,4 +183,54 @@ describe('POST /api/orders validation', () => {
     expect(await response.json()).toMatchObject({ subtotal: 65, discount: 10, total: 55 });
     expect(created).toBe(1);
   });
+
+  describe('server-owned fields', () => {
+    const create = async (overrides: Record<string, unknown>) => {
+      const { response } = await post(JSON.stringify(payload(overrides)));
+      expect(response.status).toBe(201);
+      return (await response.json()) as Record<string, unknown>;
+    };
+
+    it('forces the pending status', async () => {
+      expect((await create({ status: 'completed' }))['status']).toBe('pending');
+    });
+
+    it('ignores id, order_number and created_at sent by the client', async () => {
+      const order = await create({
+        id: 'order-1001',
+        order_number: 'Z999',
+        created_at: '2000-01-01T00:00:00.000Z',
+      });
+      expect(order['id']).toMatch(/^order-[0-9a-f-]{36}$/);
+      expect(order['order_number']).toMatch(/^A\d{3}$/);
+      expect(order['created_at']).not.toBe('2000-01-01T00:00:00.000Z');
+    });
+
+    it('drops unknown fields, in the response and in storage', async () => {
+      const order = await create({
+        is_admin: true,
+        foo: 'bar',
+        customer: { name: 'Jane', role: 'admin' },
+      });
+      expect(order).not.toHaveProperty('is_admin');
+      expect(order).not.toHaveProperty('foo');
+      expect(order['customer']).toEqual({ name: 'Jane' });
+      const stored = (await (
+        await handleRequest(new Request(`https://x.test/api/orders/${String(order['id'])}`))
+      ).json()) as Record<string, unknown>;
+      expect(stored).toEqual(order);
+    });
+
+    it('recomputes fees and totals', async () => {
+      const order = await create({ fees: 3.5, subtotal: 1, discount: 50, total: 1 });
+      expect(order).toMatchObject({ fees: 0, subtotal: 65, discount: 0, total: 65 });
+    });
+
+    it('increments the server order number', async () => {
+      const first = await create({});
+      const second = await create({});
+      const n = (o: Record<string, unknown>) => Number(String(o['order_number']).slice(1));
+      expect(n(second)).toBe(n(first) + 1);
+    });
+  });
 });

@@ -30,7 +30,7 @@ test('checkout applies and removes a coupon, and sends it with the order', async
     fees: 0,
     subtotal: 460,
   };
-  let sent: { coupon_code?: string; discount: number; total: number } | undefined;
+  let sent: { coupon_code?: string } | undefined;
 
   await page.route(/\/orders(\?.*)?$/, async (route) => {
     if (route.request().method() !== 'POST') {
@@ -80,6 +80,6 @@ test('checkout applies and removes a coupon, and sends it with the order', async
     page.locator('tui-notification-alert', { hasText: 'Order E2E-C placed' }),
   ).toBeVisible();
   expect(sent?.coupon_code).toBe('WELCOME10');
-  expect(sent?.discount).toBe(10);
-  expect(sent?.total).toBeCloseTo(initialTotal - 10, 2);
+  expect(sent).not.toHaveProperty('discount');
+  expect(sent).not.toHaveProperty('total');
 });

@@ -75,12 +75,12 @@ describe('orders persistence', () => {
 
   it('lists seed and created orders, with filters and _sort', async () => {
     const repository = createMemoryOrderRepository(seed);
-    await post(valid({ id: 'order-b' }), repository);
-    await post(valid({ id: 'order-a' }), repository);
+    const b = (await (await post(valid(), repository)).json()) as Order;
+    const a = (await (await post(valid(), repository)).json()) as Order;
     const all = (await (await get('/orders', repository)).json()) as Order[];
-    expect(all.map((order) => order.id)).toEqual([...seed.map((o) => o.id), 'order-b', 'order-a']);
-    const filtered = (await (await get('/orders?id=order-a', repository)).json()) as Order[];
-    expect(filtered.map((order) => order.id)).toEqual(['order-a']);
+    expect(all.map((order) => order.id)).toEqual([...seed.map((o) => o.id), b.id, a.id]);
+    const filtered = (await (await get(`/orders?id=${a.id}`, repository)).json()) as Order[];
+    expect(filtered.map((order) => order.id)).toEqual([a.id]);
     const sorted = (await (await get('/orders?_sort=id', repository)).json()) as Order[];
     expect(sorted.map((order) => order.id)).toEqual(
       all.map((order) => order.id).sort((a, b) => a.localeCompare(b)),

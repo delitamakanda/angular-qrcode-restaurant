@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  afterNextRender,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CartStore } from '../../../../state/cart.store';
 import { CheckoutStore } from '../../../../state/checkout.store';
@@ -14,7 +24,13 @@ import { firstValueFrom, map } from 'rxjs';
 import { normalizePhone, phoneValidator } from '@shared/validators/phone.validator';
 import { TuiButton, tuiValidationErrorsProvider } from '@taiga-ui/core';
 import { CartSummary } from '../../../cart/components/cart-summary/cart-summary';
+import {
+  controlNameForField,
+  describeOrderError,
+  parseOrderValidationErrors,
+} from '../../../../core/utils/order-validation-errors';
 import { CheckoutCustomerForm } from '../../components/checkout-customer-form/checkout-customer-form';
+import { OrderValidationError } from '../../../../core/models/order-validation-error.model';
 import { PaymentMode } from '../../../../core/models/checkout.model';
 import { CheckoutPaymentMethods } from '../../components/checkout-payment-methods/checkout-payment-methods';
 
@@ -36,11 +52,13 @@ const NOTE_MAX_LENGTH = 200;
   providers: [
     tuiValidationErrorsProvider({
       required: 'Required field',
+      server: (message: unknown) => String(message),
     }),
   ],
 })
 export class CheckoutPage {
   private readonly fb = inject(FormBuilder);
+  private readonly injector = inject(Injector);
   protected readonly cartStore = inject(CartStore);
   protected readonly checkoutStore = inject(CheckoutStore);
   private readonly shopStore = inject(ShopStore);
@@ -71,6 +89,10 @@ export class CheckoutPage {
   protected readonly canSubmit = computed(
     () => !this.formInvalid() && !this.checkoutStore.submitting(),
   );
+
+  /** Messages of the last 422 response that are not attached to a form control. */
+  protected readonly serverErrors = signal<string[]>([]);
+  private readonly errorSummary = viewChild<ElementRef<HTMLElement>>('errorSummary');
 
   protected readonly couponError = signal<string | null>(null);
   protected readonly couponPending = signal(false);
@@ -121,6 +143,7 @@ export class CheckoutPage {
       return;
     }
     this.checkoutStore.setSubmitting(true);
+    this.serverErrors.set([]);
 
     try {
       const value = this.checkoutForm.getRawValue();
@@ -137,13 +160,6 @@ export class CheckoutPage {
           ...(note ? { note } : {}),
           payment_mode: value.paymentMethod,
           items: this.cartStore.items(),
-          order_number: `A${String(this.orderHistoryStore.entries().length + 1).padStart(3, '0')}`,
-          status: 'pending',
-          subtotal: this.cartStore.subtotal(),
-          discount: this.cartStore.discount(),
-          fees: this.cartStore.fees(),
-          total: this.cartStore.total(),
-          created_at: new Date().toISOString(),
         }),
       );
       this.orderHistoryStore.add({
@@ -159,8 +175,37 @@ export class CheckoutPage {
       await this.router.navigate(['../confirmation', order.id], {
         relativeTo: this.route,
       });
+    } catch (error) {
+      const validationErrors = parseOrderValidationErrors(error);
+      if (validationErrors === null) {
+        throw error;
+      }
+      this.showServerErrors(validationErrors);
     } finally {
       this.checkoutStore.setSubmitting(false);
     }
+  }
+
+  private showServerErrors(errors: OrderValidationError[]): void {
+    const itemNames = this.cartStore.items().map((item) => item.name);
+    const summary: string[] = [];
+    for (const error of errors) {
+      const controlName = controlNameForField(error.field);
+      const control = controlName ? this.checkoutForm.get(controlName) : null;
+      if (control) {
+        control.setErrors({ server: error.message });
+        control.markAsTouched();
+      } else {
+        summary.push(describeOrderError(error, itemNames));
+      }
+    }
+    if (errors.length === 0) {
+      summary.push('Your order could not be validated, please review it and try again.');
+    }
+    this.serverErrors.set(summary);
+    // The summary is rendered on the next change detection pass.
+    afterNextRender(() => this.errorSummary()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 }

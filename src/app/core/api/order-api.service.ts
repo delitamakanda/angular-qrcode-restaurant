@@ -14,7 +14,9 @@ export class OrderApiService {
   private readonly config = inject(APP_TOKEN_CONFIG);
 
   createOrder(payload: CheckoutPayload): Observable<Order> {
-    return this.http.post<Order>(`${this.config.BASE_API_URL}/orders`, payload);
+    // A 422 (validation errors) is shown by the checkout, not as a generic toast.
+    const context = new HttpContext().set(SKIP_ERROR_NOTIFICATION, true);
+    return this.http.post<Order>(`${this.config.BASE_API_URL}/orders`, payload, { context });
   }
 
   /** With `silent`, a failure does not raise the global error toast (the caller handles it). */

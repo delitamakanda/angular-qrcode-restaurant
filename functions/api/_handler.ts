@@ -13,6 +13,17 @@ type DbOrder = (typeof db.orders)[number];
 const MAX_BODY_CHARS = 32 * 1024;
 const MAX_ITEMS = 100;
 
+// Client-provided fields that are persisted; everything else is dropped.
+const ORDER_FIELDS = ['store_id', 'mode', 'coupon_code', 'note', 'payment_mode'];
+const ITEM_FIELDS = ['id', 'menu_item_id', 'quantity', 'name', 'note'];
+const OPTION_FIELDS = ['group_id', 'option_id', 'label'];
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const pick = (source: Record<string, unknown>, keys: string[]): Record<string, unknown> =>
+  Object.fromEntries(keys.filter((key) => key in source).map((key) => [key, source[key]]));
+
 // Fallback when no D1 binding is present (tests, `wrangler pages dev` without config).
 const seedOrders = db.orders as unknown as Row[];
 const fallbackRepository = createMemoryOrderRepository(seedOrders);
@@ -88,34 +99,41 @@ const createOrder = async (request: Request, repository: OrderRepository): Promi
   if (errors.length > 0 || !totals) {
     return json({ message: 'Validation failed', errors }, 422);
   }
-  const payload = parsed as Partial<DbOrder> & { items: Array<Record<string, unknown>> };
+  const payload = parsed as Record<string, unknown> & { items: Array<Record<string, unknown>> };
   // Amounts are computed from db.menus/options; the ones sent by the client are ignored.
   const items = payload.items.map((item, index) => {
     const computed = totals.items[index];
     const selected = Array.isArray(item['selected_options']) ? item['selected_options'] : [];
     return {
-      ...item,
+      ...pick(item, ITEM_FIELDS),
       unit_base_price: computed.unit_base_price,
       total_price: computed.total_price,
       selected_options: selected.map((option: Record<string, unknown>, i: number) => ({
-        ...option,
+        ...pick(option, OPTION_FIELDS),
         price_delta: computed.option_deltas[i],
       })),
     };
   });
-  const now = new Date().toISOString();
-  const order = await repository.create((sequence) => ({
-    ...(payload as unknown as DbOrder),
-    items,
-    id: payload.id ?? `order-${crypto.randomUUID()}`,
-    status: payload.status ?? 'pending',
-    order_number: payload.order_number ?? `A${String(sequence).padStart(3, '0')}`,
-    subtotal: totals.subtotal,
-    discount: totals.discount,
-    fees: 0,
-    total: totals.total,
-    created_at: payload.created_at ?? now,
-  }));
+  // Allow-list: status, id, order_number, created_at, fees and unknown fields sent by the client
+  // are dropped; the server owns them.
+  const order = await repository.create(
+    (sequence) =>
+      ({
+        ...pick(payload, ORDER_FIELDS),
+        ...(isRecord(payload['customer'])
+          ? { customer: pick(payload['customer'], ['name', 'phone']) }
+          : {}),
+        items,
+        id: `order-${crypto.randomUUID()}`,
+        status: 'pending',
+        order_number: `A${String(sequence).padStart(3, '0')}`,
+        subtotal: totals.subtotal,
+        discount: totals.discount,
+        fees: 0,
+        total: totals.total,
+        created_at: new Date().toISOString(),
+      }) as unknown as DbOrder,
+  );
   return json(order, 201);
 };
 

@@ -151,20 +151,22 @@ describe('Cloudflare Function parity with db.json', () => {
     expect((await get('/orders/unknown')).status).toBe(404);
   });
 
-  it('POST /orders keeps the other fields sent by the client and returns them on GET', async () => {
+  it('POST /orders keeps the allow-listed fields and generates the server metadata', async () => {
     const payload = {
       store_id: 'demo',
       mode: 'take_away',
       payment_mode: 'cash',
       items: [{ ...validItem, quantity: 1, unit_base_price: 55, total_price: 65 }],
       order_number: 'A042',
-      status: 'pending',
-      subtotal: 65,
+      status: 'completed',
+      id: 'order-forged',
+      subtotal: 1,
       discount: 0,
-      fees: 0,
-      total: 65,
+      fees: 9,
+      total: 1,
       created_at: '2026-05-01T10:00:00.000Z',
       note: 'Ring the bell',
+      is_admin: true,
     };
     const response = await handleRequest(
       new Request('https://example.test/api/orders', {
@@ -173,10 +175,20 @@ describe('Cloudflare Function parity with db.json', () => {
       }),
     );
     expect(response.status).toBe(201);
-    const order = (await response.json()) as { id: string };
+    const order = (await response.json()) as Record<string, unknown>;
     expect(order).toEqual({
-      ...payload,
-      id: order.id,
+      store_id: 'demo',
+      mode: 'take_away',
+      payment_mode: 'cash',
+      note: 'Ring the bell',
+      id: expect.stringMatching(/^order-[0-9a-f-]{36}$/) as string,
+      order_number: expect.stringMatching(/^A\d{3}$/) as string,
+      status: 'pending',
+      subtotal: 65,
+      discount: 0,
+      fees: 0,
+      total: 65,
+      created_at: expect.any(String) as string,
       items: [
         {
           ...payload.items[0],
@@ -187,7 +199,9 @@ describe('Cloudflare Function parity with db.json', () => {
         },
       ],
     });
-    expect((await get(`/orders/${order.id}`)).body).toEqual(order);
+    expect(order['order_number']).not.toBe('A042');
+    expect(order['created_at']).not.toBe(payload.created_at);
+    expect((await get(`/orders/${String(order['id'])}`)).body).toEqual(order);
   });
 
   describe('GET /orders/:id/ws', () => {

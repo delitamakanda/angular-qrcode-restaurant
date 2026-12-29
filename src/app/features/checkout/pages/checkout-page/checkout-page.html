@@ -1,6 +1,17 @@
 <section class="checkout-page">
   <h1>Checkout</h1>
 
+  @if (serverErrors().length > 0) {
+    <div #errorSummary class="checkout-page__errors" role="alert" tabindex="-1">
+      <p class="checkout-page__errors-title">Your order could not be placed. Please fix:</p>
+      <ul>
+        @for (message of serverErrors(); track $index) {
+          <li>{{ message }}</li>
+        }
+      </ul>
+    </div>
+  }
+
   <form id="checkout-form" [formGroup]="checkoutForm" (ngSubmit)="submitForm()">
     <app-checkout-customer-form
       [nameControl]="checkoutForm.controls.name"
