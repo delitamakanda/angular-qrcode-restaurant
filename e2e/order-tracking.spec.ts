@@ -99,3 +99,43 @@ test('tracking timeline fills the connector after a status change and honors red
     '0s',
   );
 });
+
+test('tracking page shows a countdown to the estimated time that turns late', async ({ page }) => {
+  const now = new Date('2026-04-09T18:30:00.000Z');
+  await page.clock.install({ time: now });
+  await page.route('**/orders/order-1001', (route) =>
+    route.fulfill({
+      json: {
+        id: 'order-1001',
+        order_number: 'A001',
+        status: 'preparing',
+        estimated_delivery_time: '2026-04-09T18:42:00.000Z',
+      },
+    }),
+  );
+
+  await page.goto('/store/demo/tracking/order-1001');
+  const estimate = page.locator('dd', { has: page.locator('time') });
+  await expect(estimate).toContainText(/in (11|12) min/);
+
+  await page.clock.fastForward(20 * 60_000);
+  await expect(estimate).toContainText(/\d+ min late/);
+});
+
+test('tracking page shows no countdown once the order is ready', async ({ page }) => {
+  await page.route('**/orders/order-1001', (route) =>
+    route.fulfill({
+      json: {
+        id: 'order-1001',
+        order_number: 'A001',
+        status: 'ready',
+        estimated_delivery_time: '2026-04-09T18:42:00.000Z',
+      },
+    }),
+  );
+
+  await page.goto('/store/demo/tracking/order-1001');
+  await expect(page.getByText('Estimated Time')).toBeVisible();
+  await expect(page.locator('time')).toHaveCount(0);
+  await expect(page.getByText(/in \d+ min|min late/)).toHaveCount(0);
+});

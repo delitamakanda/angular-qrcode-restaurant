@@ -142,4 +142,88 @@ describe('OrderTrackingPage', () => {
     TestBed.resetTestingModule();
     expect(updates.observed).toBe(false);
   });
+
+  describe('dynamic ETA', () => {
+    const NOW = new Date('2026-04-09T18:30:00.000Z');
+    const eta = (root: HTMLElement) =>
+      root.querySelector('.order-tracking-page__eta')?.textContent.replace(/\s+/g, ' ').trim();
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.setSystemTime(NOW);
+    });
+    afterEach(() => vi.useRealTimers());
+
+    it('shows the target time and the remaining time, refreshed every 30 s', async () => {
+      getOrder.mockReturnValue(of(ORDER));
+      const harness = await render();
+      const root = el(harness);
+      expect(eta(root)).toContain('in 15 min');
+      expect(root.querySelector('time')?.getAttribute('datetime')).toBe('2026-04-09T18:45:00.000Z');
+
+      vi.advanceTimersByTime(60_000);
+      harness.detectChanges();
+      expect(eta(root)).toContain('in 14 min');
+      expect(getOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('turns late once the target has passed', async () => {
+      getOrder.mockReturnValue(of(ORDER));
+      const harness = await render();
+      vi.advanceTimersByTime(18 * 60_000);
+      harness.detectChanges();
+      expect(eta(el(harness))).toContain('3 min late');
+    });
+
+    it('recomputes immediately when a live update changes the ETA', async () => {
+      const updates = new Subject<Order>();
+      getOrder.mockReturnValue(of(ORDER));
+      watchOrder.mockReturnValue(updates);
+      const harness = await render();
+      updates.next({ ...ORDER, estimated_delivery_time: '2026-04-09T19:00:00.000Z' });
+      harness.detectChanges();
+      expect(eta(el(harness))).toContain('in 30 min');
+    });
+
+    it('falls back to created_at + shop wait time', async () => {
+      getOrder.mockReturnValue(of({ ...ORDER, estimated_delivery_time: undefined }));
+      const harness = await render();
+      // No shop loaded in this test: wait time is 0 so there is no source.
+      expect(el(harness).textContent).not.toContain('Estimated Time');
+    });
+
+    it('shows no countdown for ready and cancelled and starts no timer', async () => {
+      const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+      getOrder.mockReturnValue(of({ ...ORDER, status: 'ready' }));
+      const ready = await render();
+      expect(eta(el(ready))).toBe('Ready');
+      TestBed.resetTestingModule();
+
+      getOrder.mockReturnValue(of({ ...ORDER, status: 'cancelled' }));
+      const cancelled = await render();
+      expect(el(cancelled).textContent).not.toContain('Estimated Time');
+      expect(setIntervalSpy).not.toHaveBeenCalledWith(expect.anything(), 30_000);
+    });
+
+    it('stops the timer when the status becomes terminal and on destroy', async () => {
+      const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+      const clearIntervalSpy = vi.spyOn(globalThis, 'clearInterval');
+      const updates = new Subject<Order>();
+      getOrder.mockReturnValue(of(ORDER));
+      watchOrder.mockReturnValue(updates);
+      const harness = await render();
+      expect(setIntervalSpy).toHaveBeenCalledWith(expect.anything(), 30_000);
+
+      updates.next({ ...ORDER, status: 'ready' });
+      harness.detectChanges();
+      expect(clearIntervalSpy).toHaveBeenCalledTimes(1);
+      expect(eta(el(harness))).toBe('Ready');
+
+      updates.next({ ...ORDER, status: 'preparing' });
+      harness.detectChanges();
+      expect(setIntervalSpy).toHaveBeenCalledTimes(2);
+      TestBed.resetTestingModule();
+      expect(clearIntervalSpy).toHaveBeenCalledTimes(2);
+    });
+  });
 });

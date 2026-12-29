@@ -55,3 +55,20 @@
   inline-size: 100%;
   min-block-size: 2.75rem;
 }
+
+.order-tracking-page__eta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.order-tracking-page__eta-left {
+  font-weight: 400;
+}
+
+/* Not colour-only: the text itself says "late". */
+.order-tracking-page__eta-left_late {
+  color: #b91c1c;
+  font-weight: 600;
+}
