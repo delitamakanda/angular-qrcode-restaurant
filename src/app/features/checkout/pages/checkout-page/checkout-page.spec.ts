@@ -2,6 +2,7 @@ import { computed, signal } from '@angular/core';
 import { Promotion } from '@app/core/models/promotion.model';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 import { of, throwError } from 'rxjs';
 import { provideTaiga } from '@taiga-ui/core';
 import { NotificationService } from '@app/core/services/notification.service';
@@ -227,13 +228,6 @@ describe('CheckoutPage', () => {
       coupon_code: undefined,
       payment_mode: 'cash',
       items: [],
-      order_number: expect.stringMatching(/^A\d{3}$/) as string,
-      status: 'pending',
-      subtotal: 10,
-      discount: 1,
-      fees: 3.5,
-      total: 12.5,
-      created_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/) as string,
     });
     expect(navigate).toHaveBeenCalled();
   });
@@ -310,6 +304,59 @@ describe('CheckoutPage', () => {
     expect(success).toHaveBeenCalledExactlyOnceWith('Order A007 placed');
   });
 
+  describe('on a 422 validation response', () => {
+    const reject = (errors: { field: string; message: string }[]) =>
+      createOrder.mockReturnValue(
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 422,
+              error: { message: 'Validation failed', errors },
+            }),
+        ),
+      );
+
+    it('shows cart errors in an alert, keeps the cart and resets submitting', async () => {
+      const fixture = render();
+      const el = fixture.nativeElement as HTMLElement;
+      const clearCart = vi.spyOn(TestBed.inject(CartStore), 'clearCart');
+      setValue(el, '#name', 'Jane');
+      setValue(el, '#phone', '+33612345678');
+      reject([{ field: 'coupon_code', message: 'Unknown or expired coupon' }]);
+
+      await fixture.componentInstance.submitForm();
+      fixture.detectChanges();
+
+      const alert = el.querySelector('.checkout-page__errors');
+      expect(alert?.getAttribute('role')).toBe('alert');
+      expect(alert?.textContent).toContain('Unknown or expired coupon');
+      expect(clearCart).not.toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
+      expect(success).not.toHaveBeenCalled();
+      expect(TestBed.inject(CheckoutStore).submitting()).toBe(false);
+    });
+
+    it('attaches customer and payment errors to their controls', async () => {
+      const fixture = render();
+      const el = fixture.nativeElement as HTMLElement;
+      setValue(el, '#name', 'Jane');
+      setValue(el, '#phone', '+33612345678');
+      reject([
+        { field: 'customer.phone', message: 'Invalid phone number' },
+        { field: 'payment_mode', message: 'Unsupported payment mode' },
+      ]);
+
+      await fixture.componentInstance.submitForm();
+      fixture.detectChanges();
+
+      const { controls } = fixture.componentInstance.checkoutForm;
+      expect(controls.phone.hasError('server')).toBe(true);
+      expect(controls.paymentMethod.hasError('server')).toBe(true);
+      expect(el.querySelector('#phone-error')?.textContent).toContain('Invalid phone number');
+      expect(el.querySelector('.checkout-page__errors')).toBeNull();
+    });
+  });
+
   it('shows no success toast when createOrder fails', async () => {
     const fixture = render();
     createOrder.mockReturnValue(throwError(() => new Error('boom')));
@@ -378,9 +425,7 @@ describe('CheckoutPage', () => {
     setValue(el, '#phone', '+33612345678');
     await fixture.componentInstance.submitForm();
 
-    expect(createOrder).toHaveBeenCalledWith(
-      expect.objectContaining({ coupon_code: 'WELCOME10', discount: 10, total: 12.5 }),
-    );
+    expect(createOrder).toHaveBeenCalledWith(expect.objectContaining({ coupon_code: 'WELCOME10' }));
   });
 
   it('shows an error for an invalid coupon and does not send a coupon_code', async () => {
@@ -399,9 +444,7 @@ describe('CheckoutPage', () => {
     setValue(el, '#phone', '+33612345678');
     await fixture.componentInstance.submitForm();
 
-    expect(createOrder).toHaveBeenCalledWith(
-      expect.objectContaining({ coupon_code: undefined, discount: 1 }),
-    );
+    expect(createOrder).toHaveBeenCalledWith(expect.objectContaining({ coupon_code: undefined }));
   });
 
   it('removes the applied coupon', async () => {

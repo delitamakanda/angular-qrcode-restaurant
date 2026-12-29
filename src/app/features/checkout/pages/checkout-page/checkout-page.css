@@ -58,3 +58,22 @@ app-cart-summary {
 .checkout-page__field input {
   font-size: 1rem;
 }
+
+.checkout-page__errors {
+  margin-block: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #b3261e;
+  border-radius: 0.5rem;
+  background: #fdecea;
+  color: #8c1d18;
+}
+
+.checkout-page__errors-title {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+}
+
+.checkout-page__errors ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}

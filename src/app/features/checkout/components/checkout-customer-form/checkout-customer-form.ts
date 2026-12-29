@@ -30,6 +30,9 @@ export class CheckoutCustomerForm {
     if (control.hasError('required')) {
       return 'Phone number is required';
     }
+    if (control.hasError('server')) {
+      return String((control.errors as { server: unknown }).server);
+    }
     return control.hasError('invalidPhone')
       ? 'Enter a valid phone number, e.g. +33606787045'
       : null;

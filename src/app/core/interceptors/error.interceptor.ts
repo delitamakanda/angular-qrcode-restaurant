@@ -11,6 +11,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
+      // Validation failures carry `errors[]` the caller turns into field/summary messages.
+      if (error.status === 422) {
+        return throwError(() => error);
+      }
       console.error(`HTTP ${String(error.status)} on ${req.method} ${req.url}`, error);
       if (!req.context.get(SKIP_ERROR_NOTIFICATION)) {
         notifications.error(

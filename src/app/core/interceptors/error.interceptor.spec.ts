@@ -16,9 +16,9 @@ describe('errorInterceptor', () => {
     });
   });
 
-  function run(status: number, request = req): Promise<unknown> {
+  function run(status: number, request = req, body: unknown = null): Promise<unknown> {
     const next: HttpHandlerFn = () =>
-      throwError(() => new HttpErrorResponse({ status, statusText: 'x' }));
+      throwError(() => new HttpErrorResponse({ status, statusText: 'x', error: body }));
     return TestBed.runInInjectionContext(() =>
       firstValueFrom(errorInterceptor(request, next)).catch((e: unknown) => e),
     );
@@ -42,5 +42,15 @@ describe('errorInterceptor', () => {
   it('notifies and propagates other errors', async () => {
     expect(await run(503)).toEqual(expect.stringContaining('An error occurred'));
     expect(error).toHaveBeenCalledTimes(1);
+  });
+
+  it('propagates a 422 response with its errors, without notifying', async () => {
+    const body = { message: 'Validation failed', errors: [{ field: 'mode', message: 'Invalid' }] };
+
+    const result = await run(422, req, body);
+
+    expect(result).toBeInstanceOf(HttpErrorResponse);
+    expect((result as HttpErrorResponse).error).toEqual(body);
+    expect(error).not.toHaveBeenCalled();
   });
 });
