@@ -13,6 +13,24 @@ interface Order {
   order_number: string;
 }
 
+const validOrder = {
+  store_id: 'demo',
+  mode: 'dine_in',
+  payment_mode: 'cash',
+  items: [
+    {
+      menu_item_id: 'item-classic-milk-tea',
+      quantity: 1,
+      selected_options: [
+        { group_id: 'mg-size', option_id: 'opt-size-m' },
+        { group_id: 'mg-sugar', option_id: 'opt-sugar-50' },
+        { group_id: 'mg-ice', option_id: 'opt-ice-regular' },
+      ],
+    },
+  ],
+};
+const valid = (extra: Record<string, unknown> = {}) => JSON.stringify({ ...validOrder, ...extra });
+
 const seed = db.orders as unknown as Row[];
 
 const post = (body: string, env: OrderRepository | { ORDERS_DB: D1Like }) =>
@@ -49,7 +67,7 @@ const createFakeD1 = (): D1Like => {
 describe('orders persistence', () => {
   it('finds an order again through a later handleRequest sharing the repository', async () => {
     const repository = createMemoryOrderRepository();
-    const created = (await (await post('{"items":[]}', repository)).json()) as Order;
+    const created = (await (await post(valid(), repository)).json()) as Order;
     const response = await get(`/orders/${created.id}`, repository);
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(created);
@@ -57,8 +75,8 @@ describe('orders persistence', () => {
 
   it('lists seed and created orders, with filters and _sort', async () => {
     const repository = createMemoryOrderRepository(seed);
-    await post('{"id":"order-b","items":[]}', repository);
-    await post('{"id":"order-a","items":[]}', repository);
+    await post(valid({ id: 'order-b' }), repository);
+    await post(valid({ id: 'order-a' }), repository);
     const all = (await (await get('/orders', repository)).json()) as Order[];
     expect(all.map((order) => order.id)).toEqual([...seed.map((o) => o.id), 'order-b', 'order-a']);
     const filtered = (await (await get('/orders?id=order-a', repository)).json()) as Order[];
@@ -71,14 +89,12 @@ describe('orders persistence', () => {
 
   it('gives distinct order numbers to parallel creations', async () => {
     const repository = createMemoryOrderRepository();
-    const responses = await Promise.all(
-      Array.from({ length: 5 }, () => post('{"items":[]}', repository)),
-    );
+    const responses = await Promise.all(Array.from({ length: 5 }, () => post(valid(), repository)));
     const orders = await Promise.all(responses.map((r) => r.json() as Promise<Order>));
     expect(new Set(orders.map((order) => order.order_number)).size).toBe(5);
   });
 
-  it.each(['not json', '[]', '{"items":"x"}', JSON.stringify({ items: Array(101).fill({}) })])(
+  it.each(['not json', '[]', JSON.stringify({ items: Array(101).fill({}) })])(
     'rejects invalid payload %s with 400',
     async (body) => {
       expect((await post(body, createMemoryOrderRepository())).status).toBe(400);
@@ -93,8 +109,8 @@ describe('orders persistence', () => {
   describe('Cloudflare D1 repository', () => {
     it('persists through the ORDERS_DB binding, merged with the seed', async () => {
       const env = { ORDERS_DB: createFakeD1() };
-      const first = (await (await post('{"items":[]}', env)).json()) as Order;
-      const second = (await (await post('{"items":[]}', env)).json()) as Order;
+      const first = (await (await post(valid(), env)).json()) as Order;
+      const second = (await (await post(valid(), env)).json()) as Order;
       expect(first.order_number).not.toBe(second.order_number);
 
       expect(await (await get(`/orders/${first.id}`, env)).json()).toEqual(first);

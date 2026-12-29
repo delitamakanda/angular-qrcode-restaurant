@@ -6,6 +6,7 @@ import {
   type OrderRepository,
   type Row,
 } from './_order-repository';
+import { validateOrderPayload, type ValidationDb } from './_validation';
 
 type DbOrder = (typeof db.orders)[number];
 
@@ -65,39 +66,54 @@ const filterByQuery = (items: Row[], query: URLSearchParams): Row[] => {
   return filtered;
 };
 
-type OrderPayload = Partial<DbOrder> & { items?: Array<{ total_price?: number }> };
-
 const createOrder = async (request: Request, repository: OrderRepository): Promise<Response> => {
   const text = await request.text();
   if (text.length > MAX_BODY_CHARS) {
     return badRequest('Payload too large');
   }
-  let payload: OrderPayload;
+  let parsed: unknown;
   try {
-    payload = JSON.parse(text) as OrderPayload;
+    parsed = JSON.parse(text);
   } catch {
     return badRequest('Invalid JSON');
   }
-  if (
-    typeof payload !== 'object' ||
-    payload === null ||
-    Array.isArray(payload) ||
-    (payload.items !== undefined &&
-      (!Array.isArray(payload.items) || payload.items.length > MAX_ITEMS))
-  ) {
+  if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
     return badRequest('Invalid order payload');
   }
-  const subtotal = payload.items?.reduce((sum, item) => sum + (item.total_price ?? 0), 0) ?? 0;
+  const rawItems = (parsed as { items?: unknown }).items;
+  if (Array.isArray(rawItems) && rawItems.length > MAX_ITEMS) {
+    return badRequest('Invalid order payload');
+  }
+  const { errors, totals } = validateOrderPayload(parsed, db as unknown as ValidationDb);
+  if (errors.length > 0 || !totals) {
+    return json({ message: 'Validation failed', errors }, 422);
+  }
+  const payload = parsed as Partial<DbOrder> & { items: Array<Record<string, unknown>> };
+  // Amounts are computed from db.menus/options; the ones sent by the client are ignored.
+  const items = payload.items.map((item, index) => {
+    const computed = totals.items[index];
+    const selected = Array.isArray(item['selected_options']) ? item['selected_options'] : [];
+    return {
+      ...item,
+      unit_base_price: computed.unit_base_price,
+      total_price: computed.total_price,
+      selected_options: selected.map((option: Record<string, unknown>, i: number) => ({
+        ...option,
+        price_delta: computed.option_deltas[i],
+      })),
+    };
+  });
   const now = new Date().toISOString();
   const order = await repository.create((sequence) => ({
-    ...(payload as DbOrder),
+    ...(payload as unknown as DbOrder),
+    items,
     id: payload.id ?? `order-${crypto.randomUUID()}`,
     status: payload.status ?? 'pending',
     order_number: payload.order_number ?? `A${String(sequence).padStart(3, '0')}`,
-    subtotal: payload.subtotal ?? subtotal,
-    discount: payload.discount ?? 0,
-    fees: payload.fees ?? 0,
-    total: payload.total ?? subtotal,
+    subtotal: totals.subtotal,
+    discount: totals.discount,
+    fees: 0,
+    total: totals.total,
     created_at: payload.created_at ?? now,
   }));
   return json(order, 201);
