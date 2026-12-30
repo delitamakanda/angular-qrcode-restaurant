@@ -113,4 +113,48 @@ describe('OrderTrackingStore', () => {
     expect(store.order()).toEqual(ORDER);
     expect(store.error()).toBeNull();
   });
+
+  it('stop() then load() of the same id leaves a single live stream', () => {
+    const first = new Subject<Order>();
+    const second = new Subject<Order>();
+    getOrder.mockReturnValue(of(ORDER));
+    watchOrder.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const store = setup();
+
+    store.load('order-1');
+    store.stop();
+    store.load('order-1');
+
+    expect(first.observed).toBe(false);
+    expect(second.observed).toBe(true);
+    expect(watchOrder).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores late emissions of the previous order after the id changes', () => {
+    const first = new Subject<Order>();
+    getOrder.mockReturnValue(of(ORDER));
+    watchOrder.mockReturnValueOnce(first).mockReturnValueOnce(new Subject<Order>());
+    const store = setup();
+
+    store.load('order-1');
+    store.load('order-2');
+    first.next({ ...ORDER, status: 'ready' });
+
+    expect(store.order()?.status).toBe('accepted');
+  });
+
+  it('keeps the final order and no longer updates once the stream completes', () => {
+    const updates = new Subject<Order>();
+    getOrder.mockReturnValue(of(ORDER));
+    watchOrder.mockReturnValue(updates);
+    const store = setup();
+
+    store.load('order-1');
+    updates.next({ ...ORDER, status: 'completed' });
+    updates.complete();
+    updates.next({ ...ORDER, status: 'preparing' });
+
+    expect(store.order()?.status).toBe('completed');
+    expect(updates.observed).toBe(false);
+  });
 });

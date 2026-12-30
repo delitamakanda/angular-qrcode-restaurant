@@ -137,6 +137,28 @@ describe('TrackingApiService', () => {
       expect(getOrder).toHaveBeenCalledTimes(3);
       sub.unsubscribe();
     });
+
+    it('keeps polling after a pause that follows a network error', () => {
+      getOrder
+        .mockReturnValueOnce(of(order('accepted')))
+        .mockReturnValueOnce(throwError(() => new Error('offline')))
+        .mockReturnValue(of(order('preparing')));
+      const next = vi.fn<(order: Order) => void>();
+      const sub = setup().watchOrder('o1').subscribe(next);
+
+      vi.advanceTimersByTime(5000);
+      expect(getOrder).toHaveBeenCalledTimes(2);
+      setVisibility('hidden');
+      vi.advanceTimersByTime(30_000);
+      expect(getOrder).toHaveBeenCalledTimes(2);
+
+      setVisibility('visible');
+      expect(getOrder).toHaveBeenCalledTimes(3);
+      expect(next).toHaveBeenLastCalledWith(order('preparing'));
+      vi.advanceTimersByTime(5000);
+      expect(getOrder).toHaveBeenCalledTimes(4);
+      sub.unsubscribe();
+    });
   });
 
   describe('with WebSocket', () => {
