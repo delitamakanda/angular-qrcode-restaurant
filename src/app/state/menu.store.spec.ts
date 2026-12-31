@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MenuApiService } from '@app/core/api/menu-api.service';
 import { MenuItem } from '@app/core/models/menu-item.model';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { MenuStore } from './menu.store';
 
 const item = (id: string, extra: Partial<MenuItem>): MenuItem =>
@@ -82,6 +82,64 @@ describe('MenuStore store change', () => {
     await store.loadMenu('a', 'take_away');
 
     expect(store.searchTerm()).toBe('x');
+  });
+});
+
+describe('MenuStore loading', () => {
+  it('sorts categories by sort_order and flips isLoading around the call', async () => {
+    const getMenu = vi.fn(() =>
+      of({
+        categories: [
+          { id: 'c3', name: 'C', sort_order: 3 },
+          { id: 'c1', name: 'A', sort_order: 1 },
+          { id: 'c2', name: 'B', sort_order: 2 },
+        ],
+        items: [],
+      }),
+    );
+    TestBed.configureTestingModule({
+      providers: [{ provide: MenuApiService, useValue: { getMenu } }],
+    });
+    const store = TestBed.inject(MenuStore);
+
+    const pending = store.loadMenu('a', 'dine_in');
+    expect(store.isLoading()).toBe(true);
+    await pending;
+
+    expect(store.isLoading()).toBe(false);
+    expect(store.categories().map((c) => c.id)).toEqual(['c1', 'c2', 'c3']);
+  });
+
+  it('resets isLoading when loadMenu fails', async () => {
+    const getMenu = vi.fn(() => throwError(() => new Error('HTTP 500')));
+    TestBed.configureTestingModule({
+      providers: [{ provide: MenuApiService, useValue: { getMenu } }],
+    });
+    const store = TestBed.inject(MenuStore);
+
+    await expect(store.loadMenu('a', 'dine_in')).rejects.toThrow('HTTP 500');
+
+    expect(store.isLoading()).toBe(false);
+    expect(store.items()).toEqual([]);
+  });
+});
+
+describe('MenuStore filter setters', () => {
+  it('setSelectedCategory and setSearchTerm update their signals', () => {
+    TestBed.configureTestingModule({
+      providers: [{ provide: MenuApiService, useValue: {} }],
+    });
+    const store = TestBed.inject(MenuStore);
+
+    store.setSelectedCategory('c2');
+    store.setSearchTerm('tea');
+    expect(store.selectedCategoryId()).toBe('c2');
+    expect(store.searchTerm()).toBe('tea');
+
+    store.setSelectedCategory(null);
+    store.setSearchTerm('');
+    expect(store.selectedCategoryId()).toBeNull();
+    expect(store.searchTerm()).toBe('');
   });
 });
 

@@ -230,6 +230,33 @@ describe('CartStore persistence', () => {
     expect(cart.items()).toEqual(before);
   });
 
+  it('starts with zero count, subtotal and total', () => {
+    const { cart } = createCart();
+
+    expect(cart.count()).toBe(0);
+    expect(cart.subtotal()).toBe(0);
+    expect(cart.total()).toBe(0);
+  });
+
+  it('total is subtotal plus fees minus discount', () => {
+    const { cart } = createCart();
+    cart.addToCart(makeItem());
+    cart.fees.set(2.5);
+    expect(cart.total()).toBe(12.5);
+
+    cart.applyPromotion(promo({ value: 3 }));
+    expect(cart.total()).toBe(9.5);
+  });
+
+  it('removeFromCart ignores an unknown id', () => {
+    const { cart } = createCart();
+    cart.addToCart(makeItem());
+
+    cart.removeFromCart('nope');
+
+    expect(cart.items()).toEqual([makeItem()]);
+  });
+
   it('clearCart empties the cart and the stored value', () => {
     const { cart } = createCart();
     cart.addToCart(makeItem());
