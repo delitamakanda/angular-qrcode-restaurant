@@ -3,7 +3,6 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { MenuCategory, MenuItem } from '@app/core/models/menu-item.model';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { OrderMode } from '@app/core/models/store.model';
-import { APP_TOKEN_CONFIG } from '@app/core/config/app.token';
 import { SKIP_ERROR_NOTIFICATION } from '@app/core/interceptors/error.interceptor';
 import { ModifierGroup, ModifierOption } from '@app/core/models/modifier.model';
 
@@ -45,11 +44,7 @@ export class MenuApiService {
   setItemSoldOut(itemId: string, isSoldOut: boolean): Observable<MenuItem> {
     // 401/403 are explained by the admin page, not by a generic toast.
     const context = new HttpContext().set(SKIP_ERROR_NOTIFICATION, true);
-    return this.http.patch<MenuItem>(
-      `${this.config.BASE_API_URL}/menus/${itemId}`,
-      { is_sold_out: isSoldOut },
-      { context },
-    );
+    return this.http.patch<MenuItem>(`/menus/${itemId}`, { is_sold_out: isSoldOut }, { context });
   }
 
   getModifierGroups(itemId: string): Observable<ModifierGroup[]> {
