@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
+import { UiStore } from './ui.store';
 import { StoreApiService } from '@app/core/api/store-api.service';
 import { Store } from '@app/core/models/store.model';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { ShopStore } from './shop.store';
 
 const demo: Store = {
@@ -71,5 +72,74 @@ describe('ShopStore', () => {
     await shop.loadStore('kiosk');
 
     expect(shop.selectedMode()).toBe('take_away');
+  });
+
+  it('exposes defaults without a store', () => {
+    const shop = setup();
+
+    expect(shop.isOpen()).toBe(false);
+    expect(shop.currency()).toBe('EUR');
+    expect(shop.estimatedWaitTime()).toBe(0);
+    expect(shop.isLoading()).toBe(false);
+  });
+
+  it('derives isOpen, currency and estimatedWaitTime from the loaded store', async () => {
+    const shop = setup();
+    shop.store.set({ ...demo, is_open: false, currency: 'USD', estimated_wait_minutes: 12 });
+
+    expect(shop.isOpen()).toBe(false);
+    expect(shop.currency()).toBe('USD');
+    expect(shop.estimatedWaitTime()).toBe(12);
+
+    await shop.loadStore('demo');
+
+    expect(shop.isOpen()).toBe(true);
+    expect(shop.currency()).toBe('EUR');
+    expect(shop.estimatedWaitTime()).toBe(0);
+  });
+
+  it('setMode updates the selected mode', () => {
+    const shop = setup();
+
+    shop.setMode('delivery');
+
+    expect(shop.selectedMode()).toBe('delivery');
+  });
+
+  it('loadStore toggles isLoading and notifies the UiStore', async () => {
+    const shop = setup();
+    const ui = TestBed.inject(UiStore);
+    const start = vi.spyOn(ui, 'startLoading');
+    const stop = vi.spyOn(ui, 'stopLoading');
+
+    const pending = shop.loadStore('demo');
+    expect(shop.isLoading()).toBe(true);
+    expect(ui.isGlobalLoading()).toBe(true);
+    await pending;
+
+    expect(shop.isLoading()).toBe(false);
+    expect(ui.isGlobalLoading()).toBe(false);
+    expect(start).toHaveBeenCalledWith('loadStore-demo');
+    expect(stop).toHaveBeenCalledWith('loadStore-demo');
+  });
+
+  it('loadStore releases the loading state when the request fails', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: StoreApiService,
+          useValue: { getStore: () => throwError(() => new Error('HTTP 500')) },
+        },
+      ],
+    });
+    const shop = TestBed.inject(ShopStore);
+    const ui = TestBed.inject(UiStore);
+
+    await expect(shop.loadStore('demo')).rejects.toThrow('HTTP 500');
+
+    expect(shop.isLoading()).toBe(false);
+    expect(shop.store()).toBeNull();
+    expect(ui.isGlobalLoading()).toBe(false);
+    expect(ui.hasGlobalLoading()).toBe(false);
   });
 });
