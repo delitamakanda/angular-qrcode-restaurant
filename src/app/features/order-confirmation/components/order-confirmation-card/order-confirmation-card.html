@@ -1,28 +1,28 @@
-<article class="confirmation-card" aria-label="Order Confirmation">
+<article class="confirmation-card" [attr.aria-label]="'order.confirmationLabel' | transloco">
   <dl class="confirmation-card__meta">
     <div>
-      <dt>Order Number</dt>
+      <dt>{{ 'order.number' | transloco }}</dt>
       <dd class="confirmation-card__number">{{ order().order_number }}</dd>
     </div>
     <div>
-      <dt>Status</dt>
+      <dt>{{ 'order.status' | transloco }}</dt>
       <dd>{{ order().status | orderStatusLabel }}</dd>
     </div>
     <div>
-      <dt>Mode</dt>
-      <dd>{{ modeLabels[order().mode] }}</dd>
+      <dt>{{ 'order.mode' | transloco }}</dt>
+      <dd>{{ 'orderMode.' + order().mode | transloco }}</dd>
     </div>
     @if (order().estimated_delivery_time; as eta) {
       <div>
-        <dt>Estimated Time</dt>
-        <dd>{{ eta | date: 'shortTime' }}</dd>
+        <dt>{{ 'order.estimatedTime' | transloco }}</dt>
+        <dd>{{ eta | date: 'shortTime' : undefined : locale() }}</dd>
       </div>
     }
   </dl>
 
   @if (order().note; as note) {
-    <section class="confirmation-card__note" aria-label="Note">
-      <h2 class="confirmation-card__note-title">Note</h2>
+    <section class="confirmation-card__note" [attr.aria-label]="'common.note' | transloco">
+      <h2 class="confirmation-card__note-title">{{ 'common.note' | transloco }}</h2>
       <p>{{ note }}</p>
     </section>
   }
@@ -43,19 +43,19 @@
 
   <dl class="confirmation-card__totals">
     <div>
-      <dt>Subtotal</dt>
+      <dt>{{ 'order.subtotal' | transloco }}</dt>
       <dd>{{ order().subtotal | currencyFormat }}</dd>
     </div>
     <div>
-      <dt>Discount</dt>
+      <dt>{{ 'order.discount' | transloco }}</dt>
       <dd>{{ order().discount | currencyFormat }}</dd>
     </div>
     <div>
-      <dt>Fees</dt>
+      <dt>{{ 'order.fees' | transloco }}</dt>
       <dd>{{ order().fees | currencyFormat }}</dd>
     </div>
     <div class="confirmation-card__total">
-      <dt>Total</dt>
+      <dt>{{ 'order.total' | transloco }}</dt>
       <dd>{{ order().total | currencyFormat }}</dd>
     </div>
   </dl>

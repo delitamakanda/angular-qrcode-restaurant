@@ -115,6 +115,6 @@ describe('PhoneInput', () => {
     expect(input.getAttribute('autocomplete')).toBe('tel-national');
     expect(input.getAttribute('aria-invalid')).toBe('true');
     expect(input.getAttribute('aria-describedby')).toBe('tel-error');
-    expect(select.getAttribute('aria-label')).toBe('Pays / indicatif');
+    expect(select.getAttribute('aria-label')).toBe('Country / dial code');
   });
 });

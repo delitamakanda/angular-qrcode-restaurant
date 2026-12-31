@@ -8,10 +8,19 @@ import { EmptyState } from '@shared/ui/layout/empty-state/empty-state';
 import { KpiCard } from '../../components/kpi-card/kpi-card';
 import { RecentOrders } from '../../components/recent-orders/recent-orders';
 import { StatusBreakdown } from '../../components/status-breakdown/status-breakdown';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-admin-dashboard-page',
-  imports: [RouterLink, TuiButton, EmptyState, KpiCard, StatusBreakdown, RecentOrders],
+  imports: [
+    TranslocoPipe,
+    RouterLink,
+    TuiButton,
+    EmptyState,
+    KpiCard,
+    StatusBreakdown,
+    RecentOrders,
+  ],
   providers: [CurrencyFormatPipe],
   templateUrl: './admin-dashboard-page.html',
   styleUrl: './admin-dashboard-page.css',

@@ -28,5 +28,5 @@ test('bottom cart bar is sticky once the cart has an item and opens the cart', a
   expect(scrolled?.y ?? 0).toBeGreaterThan(0);
 
   await bar.click();
-  await expect(page.getByRole('dialog', { name: 'Panier' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Cart' })).toBeVisible();
 });

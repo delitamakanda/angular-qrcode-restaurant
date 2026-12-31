@@ -6,10 +6,11 @@ import { UiStore } from '@app/state/ui.store';
 import { TuiLoader, tuiLoaderOptionsProvider } from '@taiga-ui/core';
 import { filter } from 'rxjs/operators';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-splash-screen',
-  imports: [NgOptimizedImage, TuiLoader],
+  imports: [TranslocoPipe, NgOptimizedImage, TuiLoader],
   providers: [
     tuiLoaderOptionsProvider({
       size: 'l',

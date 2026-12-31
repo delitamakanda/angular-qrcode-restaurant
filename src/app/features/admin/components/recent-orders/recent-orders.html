@@ -8,9 +8,9 @@
         </span>
       </span>
       <span class="recent-orders__meta">
-        {{ modeLabels[order.mode] }}
+        {{ 'orderMode.' + order.mode | transloco }}
         @if (order.created_at) {
-          · {{ order.created_at | date: 'shortTime' }}
+          · {{ order.created_at | date: 'shortTime' : undefined : locale() }}
         }
         · <strong>{{ order.total | currencyFormat }}</strong>
       </span>

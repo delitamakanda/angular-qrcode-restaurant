@@ -1,16 +1,16 @@
 <section class="admin-page" aria-labelledby="admin-menu-title">
-  <a routerLink="../admin" class="admin-page__back">Back to dashboard</a>
-  <h1 id="admin-menu-title" class="admin-page__title">Menu availability</h1>
+  <a routerLink="../admin" class="admin-page__back">{{ 'admin.backToDashboard' | transloco }}</a>
+  <h1 id="admin-menu-title" class="admin-page__title">{{ 'admin.menuTitle' | transloco }}</h1>
 
   <div aria-live="polite">
     @if (store.loading()) {
-      <p role="status">Loading menu…</p>
+      <p role="status">{{ 'common.loadingMenu' | transloco }}</p>
     }
     @if (store.error()) {
       <div role="alert" class="admin-page__error">
-        <p>We could not load the menu. Check your connection and try again.</p>
+        <p>{{ 'admin.menuError' | transloco }}</p>
         <button tuiButton type="button" appearance="primary" size="l" (click)="load()">
-          Retry
+          {{ 'common.retry' | transloco }}
         </button>
       </div>
     }
@@ -23,7 +23,7 @@
 
   @if (loaded()) {
     @if (store.itemCount() === 0) {
-      <app-empty-state title="No products" />
+      <app-empty-state [title]="'admin.noProducts' | transloco" />
     } @else {
       <app-menu-availability
         [groups]="store.groups()"

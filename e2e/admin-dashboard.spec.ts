@@ -108,7 +108,7 @@ test('admin can mark a product as sold out and sees the error when the write is 
   });
   await page.goto('/store/demo/admin/menu');
 
-  const toggle = page.getByRole('switch', { name: 'Jasmine tea en rupture' });
+  const toggle = page.getByRole('switch', { name: 'Jasmine tea sold out' });
   await expect(page.getByRole('heading', { level: 3, name: 'Teas' })).toBeVisible({
     timeout: 15000,
   });

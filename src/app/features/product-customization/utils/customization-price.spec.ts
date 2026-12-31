@@ -1,3 +1,5 @@
+import { TestBed } from '@angular/core/testing';
+import { I18nService, TranslateFn } from '@app/core/i18n/i18n.service';
 import { ModifierGroup } from '@app/core/models/modifier.model';
 import {
   buildCartItem,
@@ -39,6 +41,8 @@ const multi: ModifierGroup = {
   options: [option('a', 5), option('b', 5), option('c', 5)],
 };
 
+const t: TranslateFn = (key, params) => TestBed.inject(I18nService).t(key, params);
+
 describe('customization-price', () => {
   it('ignores min_select for optional groups', () => {
     expect(minSelect(multi)).toBe(0);
@@ -58,10 +62,10 @@ describe('customization-price', () => {
 
   it('describes the selection rule', () => {
     const base: ModifierGroup = { ...multi, required: true };
-    expect(selectionRule(single)).toBe('');
-    expect(selectionRule(multi)).toBe('Choose up to 2');
-    expect(selectionRule({ ...base, min_select: 2, max_select: 3 })).toBe('Choose 2 to 3');
-    expect(selectionRule({ ...base, min_select: 2, max_select: 2 })).toBe('Choose exactly 2');
+    expect(selectionRule(single, t)).toBe('');
+    expect(selectionRule(multi, t)).toBe('Choose up to 2');
+    expect(selectionRule({ ...base, min_select: 2, max_select: 3 }, t)).toBe('Choose 2 to 3');
+    expect(selectionRule({ ...base, min_select: 2, max_select: 2 }, t)).toBe('Choose exactly 2');
   });
 
   it('defaults max_select to the number of options', () => {
@@ -105,9 +109,9 @@ describe('deltaLabel', () => {
   });
 
   it('spells deltas out for screen readers', () => {
-    expect(deltaSpokenLabel(1.5)).toBe('plus $1.50');
-    expect(deltaSpokenLabel(-1)).toBe('minus $1.00');
-    expect(deltaSpokenLabel(0)).toBe('');
+    expect(deltaSpokenLabel(1.5, t)).toBe('plus $1.50');
+    expect(deltaSpokenLabel(-1, t)).toBe('minus $1.00');
+    expect(deltaSpokenLabel(0, t)).toBe('');
   });
 });
 

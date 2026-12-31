@@ -1,5 +1,7 @@
 <div class="cart-summary__info">
-  <span>{{ count() }} {{ count() === 1 ? 'item' : 'items' }}</span>
-  <strong>Total: {{ total() | currencyFormat }}</strong>
+  <span
+    >{{ count() }} {{ (count() === 1 ? 'common.itemOne' : 'common.itemOther') | transloco }}</span
+  >
+  <strong>{{ 'common.total' | transloco: { amount: (total() | currencyFormat) } }}</strong>
 </div>
 <ng-content />

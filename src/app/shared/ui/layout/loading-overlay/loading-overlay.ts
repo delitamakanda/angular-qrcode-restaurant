@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { UiStore } from '../../../../state/ui.store';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-loading-overlay',
-  imports: [],
+  imports: [TranslocoPipe],
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './loading-overlay.html',

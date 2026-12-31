@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-product-note',
-  imports: [ReactiveFormsModule],
+  imports: [TranslocoPipe, ReactiveFormsModule],
   templateUrl: './product-note.html',
   styleUrl: './product-note.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

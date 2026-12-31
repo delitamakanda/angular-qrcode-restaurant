@@ -19,15 +19,19 @@
   </p>
   <div class="menu-page__sections" [attr.aria-busy]="menuStore.isLoading()">
     @if (menuStore.isLoading()) {
-      <span class="menu-page__visually-hidden" role="status">Loading menu…</span>
+      <span class="menu-page__visually-hidden" role="status">{{
+        'common.loadingMenu' | transloco
+      }}</span>
       @for (slot of skeletonSlots; track $index) {
         <app-menu-item-card-skeleton />
       }
     } @else if (showNoResults()) {
       <div class="menu-page__empty">
-        <p class="menu-page__empty-title">No results for “{{ menuStore.searchTerm() }}”</p>
+        <p class="menu-page__empty-title">
+          {{ 'menu.noResultsFor' | transloco: { term: menuStore.searchTerm() } }}
+        </p>
         <button type="button" class="menu-page__empty-action" (click)="clearSearch()">
-          Clear search
+          {{ 'menu.clearSearch' | transloco }}
         </button>
       </div>
     } @else {

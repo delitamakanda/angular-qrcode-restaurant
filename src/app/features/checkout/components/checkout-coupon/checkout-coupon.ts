@@ -10,10 +10,19 @@ import {
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TuiButton, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-checkout-coupon',
-  imports: [ReactiveFormsModule, TuiButton, TuiTextfield, TuiLabel, TuiInput, CurrencyFormatPipe],
+  imports: [
+    TranslocoPipe,
+    ReactiveFormsModule,
+    TuiButton,
+    TuiTextfield,
+    TuiLabel,
+    TuiInput,
+    CurrencyFormatPipe,
+  ],
   templateUrl: './checkout-coupon.html',
   styleUrl: './checkout-coupon.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

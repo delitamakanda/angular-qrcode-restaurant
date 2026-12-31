@@ -11,7 +11,7 @@ test('cart page quantity stepper updates the line, the summary and removes at 1'
 
   await page.goto('/store/demo/cart');
 
-  const summary = page.getByRole('region', { name: 'Résumé de la commande' });
+  const summary = page.getByRole('region', { name: 'Order summary' });
   await expect(summary).toContainText('1 item');
 
   await page.getByRole('button', { name: /^Increase quantity of / }).click();

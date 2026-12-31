@@ -1,0 +1,261 @@
+{
+  "common": {
+    "remove": "移除",
+    "retry": "重試",
+    "cancel": "取消",
+    "close": "關閉",
+    "clear": "清除",
+    "apply": "套用",
+    "backToMenu": "返回菜單",
+    "backToSettings": "返回設定",
+    "backToHome": "返回首頁",
+    "note": "備註",
+    "total": "總計：{{amount}}",
+    "itemOne": "件商品",
+    "itemOther": "件商品",
+    "loadingMenu": "正在載入菜單…",
+    "loadingOrder": "正在載入您的訂單…",
+    "loading": "載入中..."
+  },
+  "language": {
+    "title": "語言"
+  },
+  "orderMode": {
+    "label": "用餐方式",
+    "dine_in": "內用",
+    "take_away": "外帶",
+    "delivery": "外送"
+  },
+  "orderStatus": {
+    "pending": "待處理",
+    "accepted": "已接受",
+    "preparing": "準備中",
+    "ready": "已就緒",
+    "cancelled": "已取消",
+    "completed": "已完成"
+  },
+  "header": {
+    "store": "店家",
+    "open": "營業中",
+    "closed": "已打烊",
+    "home": "首頁",
+    "settings": "設定",
+    "installApp": "安裝應用程式",
+    "reloadPage": "重新載入頁面"
+  },
+  "splash": {
+    "logoAlt": "QR Code Restaurant",
+    "loading": "載入中"
+  },
+  "welcome": {
+    "closedMessage": "本餐廳目前休息中，暫時無法點餐。",
+    "selectMode": "請選擇用餐方式",
+    "restaurant": "餐廳",
+    "logoAlt": "{{name}} 標誌",
+    "estimatedWait": "預估等候時間：{{minutes}} 分鐘"
+  },
+  "promo": {
+    "bannerLabel": "優惠活動",
+    "use": "使用優惠碼",
+    "copy": "複製代碼",
+    "copied": "已複製",
+    "codeCopied": "代碼已複製"
+  },
+  "profile": {
+    "title": "個人資料"
+  },
+  "cart": {
+    "title": "購物車",
+    "emptyTitle": "您的購物車是空的",
+    "emptyDescription": "請從菜單加入商品。",
+    "viewMenu": "查看菜單",
+    "checkout": "前往結帳",
+    "removeItem": "從購物車移除 {{name}}",
+    "summaryLabel": "訂單摘要",
+    "viewCart": "查看購物車"
+  },
+  "quantity": {
+    "decrease": "減少 {{name}} 的數量",
+    "increase": "增加 {{name}} 的數量"
+  },
+  "checkout": {
+    "title": "結帳",
+    "errorsTitle": "無法送出您的訂單，請修正：",
+    "couponCode": "優惠碼（選填）",
+    "couponApplied": "已套用 {{code}}：−{{amount}}",
+    "name": "姓名",
+    "phone": "電話號碼",
+    "countryLabel": "國家／國碼",
+    "paymentMethod": "付款方式",
+    "cash": "現金",
+    "card": "Visa/Mastercard",
+    "orderNote": "訂單備註（選填）",
+    "noteCount": "{{count}}/{{max}} 個字元",
+    "submit": "送出",
+    "errors": {
+      "required": "必填欄位",
+      "phoneRequired": "請輸入電話號碼",
+      "phoneInvalid": "請輸入有效的電話號碼，例如 +33606787045",
+      "couponEmpty": "請輸入優惠碼",
+      "couponInvalid": "優惠碼無效或已過期",
+      "couponCheck": "無法驗證優惠碼，請再試一次",
+      "validation": "無法驗證您的訂單，請檢查後再試一次。"
+    },
+    "toast": {
+      "couponApplied": "已套用優惠碼 {{code}}",
+      "couponRemoved": "已移除優惠碼",
+      "orderPlaced": "訂單 {{number}} 已送出"
+    }
+  },
+  "countries": {
+    "FR": "法國",
+    "BE": "比利時",
+    "CH": "瑞士",
+    "GB": "英國",
+    "DE": "德國",
+    "ES": "西班牙",
+    "IT": "義大利",
+    "US": "美國",
+    "CA": "加拿大",
+    "TW": "台灣"
+  },
+  "menu": {
+    "searchLabel": "搜尋商品",
+    "categoriesNav": "菜單分類",
+    "noResultsFor": "找不到「{{term}}」的結果",
+    "clearSearch": "清除搜尋",
+    "resultsNone": "沒有結果",
+    "resultsOne": "{{count}} 個結果",
+    "resultsOther": "{{count}} 個結果",
+    "addedToCart": "已將 {{name}} 加入購物車",
+    "card": {
+      "addToCart": "加入購物車",
+      "added": "已加入",
+      "addToCartAria": "加入購物車：{{name}}",
+      "addedAria": "已加入購物車：{{name}}",
+      "addFavorite": "加入收藏：{{name}}",
+      "removeFavorite": "從收藏移除：{{name}}",
+      "favoriteAdded": "已加入收藏",
+      "favoriteRemoved": "已從收藏移除"
+    },
+    "badge": {
+      "popular": "熱門",
+      "new": "新品",
+      "soldOut": "已售完"
+    }
+  },
+  "customization": {
+    "loading": "正在載入選項…",
+    "loadError": "無法載入此商品的選項。",
+    "basePrice": "基本價格：{{amount}}",
+    "add": "加入 · {{amount}}",
+    "required": "必選",
+    "optional": "選填",
+    "unavailable": "（無法選擇）",
+    "clearGroup": "清除 {{name}}",
+    "noteLabel": "備註（選填）",
+    "notePlaceholder": "例如：不要吸管",
+    "ruleUpTo": "最多可選 {{max}} 項",
+    "ruleExactly": "請選擇 {{max}} 項",
+    "ruleRange": "請選擇 {{min}} 至 {{max}} 項",
+    "maxReached": "已達上限 {{max}} 項",
+    "missingOne": "請至少為 {{name}} 選擇 {{count}} 個選項（已選 {{selected}} 個）。",
+    "missingOther": "請至少為 {{name}} 選擇 {{count}} 個選項（已選 {{selected}} 個）。",
+    "deltaPlus": "加 {{amount}}",
+    "deltaMinus": "減 {{amount}}"
+  },
+  "order": {
+    "number": "訂單編號",
+    "status": "狀態",
+    "mode": "方式",
+    "estimatedTime": "預計時間",
+    "subtotal": "小計",
+    "discount": "折扣",
+    "fees": "費用",
+    "total": "總計",
+    "confirmationLabel": "訂單確認",
+    "confirmed": "訂單已確認",
+    "loadFailed": "找不到訂單或網路錯誤，請稍後再試。",
+    "track": "追蹤我的訂單"
+  },
+  "tracking": {
+    "title": "訂單追蹤",
+    "notFoundTitle": "找不到訂單",
+    "notFoundDescription": "無法載入此訂單，請檢查網路連線後再試一次。",
+    "placed": "下單時間",
+    "runningLate": "您的訂單延遲了",
+    "progress": "訂單進度",
+    "stateDone": "已完成",
+    "stateCurrent": "目前",
+    "stateUpcoming": "即將進行",
+    "stateError": "已取消",
+    "live": "即時",
+    "etaIn": "{{minutes}} 分鐘後",
+    "etaLate": "延遲 {{minutes}} 分鐘",
+    "etaSoon": "不到 1 分鐘",
+    "loadFailed": "找不到訂單或網路錯誤。"
+  },
+  "history": {
+    "title": "我的訂單",
+    "loading": "正在載入您的訂單…",
+    "loadError": "無法載入您的訂單，請檢查網路連線後再試一次。",
+    "emptyTitle": "尚無訂單",
+    "browseMenu": "瀏覽菜單",
+    "confirmClear": "要清除此裝置上的訂單記錄嗎？",
+    "clearHistory": "清除記錄",
+    "cleared": "已清除訂單記錄",
+    "itemAria": "訂單 {{number}}，{{status}}",
+    "unavailableTitle": "無法顯示詳細資料",
+    "unavailableMeta": "訂單 {{id}} · {{date}}",
+    "unavailableRemove": "從記錄中移除訂單 {{id}}"
+  },
+  "admin": {
+    "backToDashboard": "返回儀表板",
+    "dashboardTitle": "儀表板",
+    "manageMenu": "管理菜單供應狀態",
+    "loadingOrders": "正在載入訂單…",
+    "ordersError": "無法載入訂單，請檢查網路連線後再試一次。",
+    "noOrders": "沒有訂單",
+    "keyFigures": "重點數據",
+    "kpiOrders": "訂單",
+    "kpiRevenue": "營收",
+    "kpiAverage": "平均消費",
+    "kpiInProgress": "處理中",
+    "ordersByStatus": "依狀態統計訂單",
+    "latestOrders": "最新訂單",
+    "menuTitle": "菜單供應狀態",
+    "menuError": "無法載入菜單，請檢查網路連線後再試一次。",
+    "noProducts": "沒有商品",
+    "soldOut": "已售完",
+    "onSale": "販售中",
+    "soldOutSwitch": "{{name}} 已售完",
+    "cancelOrderAria": "訂單 {{number}}：取消",
+    "markOrderAria": "訂單 {{number}}：標記為{{status}}",
+    "markOrder": "標記為{{status}}",
+    "itemReadOnly": "{{name}} 為唯讀：您無權變更其供應狀態。",
+    "itemUpdateFailed": "無法更新 {{name}}，請再試一次。",
+    "itemSoldOutAnnouncement": "{{name}}：已標示為售完",
+    "itemOnSaleAnnouncement": "{{name}}：已重新上架",
+    "menuLoadFailed": "無法載入菜單。",
+    "orderReadOnly": "訂單 {{number}} 為唯讀：您無權變更其狀態。",
+    "orderConflict": "訂單 {{number}} 無法再以此方式變更，請重新載入清單。",
+    "orderUpdateFailed": "無法更新訂單 {{number}}，請再試一次。",
+    "orderStatusAnnouncement": "訂單 {{number}}：{{status}}",
+    "ordersLoadFailed": "無法載入訂單。"
+  },
+  "settings": {
+    "title": "設定",
+    "adminDashboard": "管理儀表板",
+    "appearance": "外觀",
+    "themeSystem": "系統",
+    "themeLight": "淺色",
+    "themeDark": "深色",
+    "about": "關於",
+    "version": "版本",
+    "restaurant": "餐廳"
+  },
+  "errors": {
+    "notFound": "找不到頁面。",
+    "generic": "發生錯誤，請再試一次。"
+  }
+}

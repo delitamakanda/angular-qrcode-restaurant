@@ -1,19 +1,23 @@
 <section class="order-confirmation-page">
   @if (loading()) {
-    <p role="status" aria-live="polite">Loading your order…</p>
+    <p role="status" aria-live="polite">{{ 'common.loadingOrder' | transloco }}</p>
   }
   @if (failed()) {
-    <p role="alert">Order not found or network error. Please try again later.</p>
-    <a tuiButton appearance="primary" size="l" [routerLink]="['../../menu']">Back to Menu</a>
+    <p role="alert">{{ 'order.loadFailed' | transloco }}</p>
+    <a tuiButton appearance="primary" size="l" [routerLink]="['../../menu']">{{
+      'common.backToMenu' | transloco
+    }}</a>
   }
   @if (order(); as currentOrder) {
-    <h1 #title tabindex="-1">Order Confirmed</h1>
+    <h1 #title tabindex="-1">{{ 'order.confirmed' | transloco }}</h1>
     <app-order-confirmation-card [order]="currentOrder" />
     <div class="order-confirmation-page__actions">
       <a tuiButton appearance="primary" size="l" [routerLink]="['../../tracking', currentOrder.id]">
-        Track My Order
+        {{ 'order.track' | transloco }}
       </a>
-      <a tuiButton appearance="secondary" size="l" [routerLink]="['../../menu']"> Back to Menu </a>
+      <a tuiButton appearance="secondary" size="l" [routerLink]="['../../menu']">
+        {{ 'common.backToMenu' | transloco }}
+      </a>
     </div>
   }
 </section>

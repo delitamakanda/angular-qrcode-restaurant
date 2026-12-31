@@ -30,7 +30,7 @@ test('checkout lets the user pick a payment method and sends it', async ({ page 
   await addClassicMilkTea(page);
   await page.getByRole('button', { name: /View cart/ }).click();
   await page
-    .getByRole('dialog', { name: 'Panier' })
+    .getByRole('dialog', { name: 'Cart' })
     .getByRole('button', { name: 'Checkout' })
     .click();
   await expect(page).toHaveURL(/\/store\/demo\/checkout$/);

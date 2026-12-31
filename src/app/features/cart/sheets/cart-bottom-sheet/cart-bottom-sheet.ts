@@ -16,12 +16,20 @@ import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { QuantityStepper } from '@shared/ui/forms/quantity-stepper/quantity-stepper';
 import { EmptyState } from '@shared/ui/layout/empty-state/empty-state';
 import { focusAfterRemoval } from '../../utils/focus-after-removal';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 export type CartSheetResult = 'checkout' | 'menu' | undefined;
 
 @Component({
   selector: 'app-cart-bottom-sheet',
-  imports: [CurrencyFormatPipe, SwipeActionDirective, TuiButton, EmptyState, QuantityStepper],
+  imports: [
+    TranslocoPipe,
+    CurrencyFormatPipe,
+    SwipeActionDirective,
+    TuiButton,
+    EmptyState,
+    QuantityStepper,
+  ],
   templateUrl: './cart-bottom-sheet.html',
   styleUrl: './cart-bottom-sheet.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

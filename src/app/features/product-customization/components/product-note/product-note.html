@@ -1,10 +1,10 @@
 <label class="product-note">
-  <span class="product-note__label">Note (optional)</span>
+  <span class="product-note__label">{{ 'customization.noteLabel' | transloco }}</span>
   <textarea
     class="product-note__input"
     rows="2"
     [maxlength]="maxLength()"
     [formControl]="control()"
-    placeholder="E.g. no straw"
+    [placeholder]="'customization.notePlaceholder' | transloco"
   ></textarea>
 </label>

@@ -13,15 +13,18 @@
       }
       @if (!isOpen()) {
         <p class="welcome-page__closed" role="status">
-          This restaurant is currently closed. Ordering is unavailable for now.
+          {{ 'welcome.closedMessage' | transloco }}
         </p>
       }
+      <app-language-switcher class="welcome-page__language" />
       <app-coupon-banner
         class="welcome-page__promotion"
         [promotion]="promotion()"
         (dismissed)="onPromotionDismissed()"
       />
-      <h2 #title tabindex="-1" class="welcome-page__title">Select your order mode</h2>
+      <h2 #title tabindex="-1" class="welcome-page__title">
+        {{ 'welcome.selectMode' | transloco }}
+      </h2>
       <app-order-mode-selector
         [modes]="store.supported_modes"
         [selected]="selectedMode()"

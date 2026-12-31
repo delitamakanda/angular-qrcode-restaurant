@@ -9,6 +9,7 @@ import {
   CartBottomSheet,
   type CartSheetResult,
 } from '../cart/sheets/cart-bottom-sheet/cart-bottom-sheet';
+import { I18nService } from '@app/core/i18n/i18n.service';
 import { MobileOrderLayout } from '@app/layouts/mobile-order-layout/mobile-order-layout';
 import { AppHeader } from '@shared/ui/layout/app-header/app-header';
 import { BottomCartBar } from '@shared/ui/layout/bottom-cart-bar/bottom-cart-bar';
@@ -25,6 +26,7 @@ export class ShopShell {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly document = inject(DOCUMENT);
+  private readonly i18n = inject(I18nService);
 
   // These pages carry their own sticky summary bar: avoid stacking two bars.
   private readonly url = toSignal(
@@ -41,7 +43,7 @@ export class ShopShell {
 
     this.dialogs
       .open<CartSheetResult>(new PolymorpheusComponent(CartBottomSheet), {
-        label: 'Panier',
+        label: this.i18n.t('cart.title'),
         appearance: 'bottom-sheet',
         size: 'l',
       })

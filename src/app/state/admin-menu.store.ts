@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { MenuApiService } from '@app/core/api/menu-api.service';
+import { I18nService, TranslateFn } from '@app/core/i18n/i18n.service';
 import { MenuCategory, MenuItem } from '@app/core/models/menu-item.model';
 import { forkJoin } from 'rxjs';
 
@@ -9,17 +10,18 @@ export interface MenuAvailabilityGroup {
 }
 
 /** Distinct messages for a refused write (401/403) and the other failures. */
-function updateErrorMessage(itemName: string, error: unknown): string {
+function updateErrorMessage(itemName: string, error: unknown, t: TranslateFn): string {
   const httpStatus = (error as { status?: unknown } | null)?.status;
   if (httpStatus === 401 || httpStatus === 403) {
-    return `${itemName} is read-only: you are not allowed to change its availability.`;
+    return t('admin.itemReadOnly', { name: itemName });
   }
-  return `Could not update ${itemName}. Try again.`;
+  return t('admin.itemUpdateFailed', { name: itemName });
 }
 
 @Injectable({ providedIn: 'root' })
 export class AdminMenuStore {
   private readonly menuApi = inject(MenuApiService);
+  private readonly i18n = inject(I18nService);
 
   private readonly _categories = signal<readonly MenuCategory[]>([]);
   private readonly _items = signal<readonly MenuItem[]>([]);
@@ -76,14 +78,19 @@ export class AdminMenuStore {
           ),
         );
         this._announcement.set(
-          `${item.name}: ${updated.is_sold_out ? 'marked as sold out' : 'back on sale'}`,
+          this.i18n.t(
+            updated.is_sold_out ? 'admin.itemSoldOutAnnouncement' : 'admin.itemOnSaleAnnouncement',
+            { name: item.name },
+          ),
         );
         done();
       },
       error: (error: unknown) => {
         if (currentRequest !== this.requestId) return;
         // The list is only updated on success, so the previous state is kept.
-        this._updateError.set(updateErrorMessage(item.name, error));
+        this._updateError.set(
+          updateErrorMessage(item.name, error, (key, params) => this.i18n.t(key, params)),
+        );
         done();
       },
     });
@@ -110,7 +117,7 @@ export class AdminMenuStore {
         if (currentRequest !== this.requestId) return;
         this._categories.set([]);
         this._items.set([]);
-        this._error.set('Could not load the menu.');
+        this._error.set(this.i18n.t('admin.menuLoadFailed'));
         this._loading.set(false);
       },
     });

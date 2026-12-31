@@ -11,7 +11,7 @@ test('cart and checkout keep the order summary stuck to the bottom of the viewpo
 
   await page.goto('/store/demo/cart');
 
-  const summary = page.getByRole('region', { name: 'Résumé de la commande' });
+  const summary = page.getByRole('region', { name: 'Order summary' });
   await expect(summary).toBeVisible();
   await expect(summary).toContainText('1 item');
   await expect(summary).toContainText('Total:');
@@ -20,7 +20,7 @@ test('cart and checkout keep the order summary stuck to the bottom of the viewpo
   await summary.getByRole('button', { name: 'Checkout' }).click();
   await expect(page).toHaveURL(/\/store\/demo\/checkout$/);
 
-  const checkoutSummary = page.getByRole('region', { name: 'Résumé de la commande' });
+  const checkoutSummary = page.getByRole('region', { name: 'Order summary' });
   await expect(checkoutSummary).toContainText('1 item');
   await expect(checkoutSummary.getByRole('button', { name: 'Submit' })).toBeVisible();
 

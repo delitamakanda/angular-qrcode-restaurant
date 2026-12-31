@@ -37,8 +37,6 @@ describe('CartSummary', () => {
     const el = render();
 
     expect(el.querySelector('app-cart-summary button')?.textContent).toBe('Go');
-    expect(el.querySelector('app-cart-summary')?.getAttribute('aria-label')).toBe(
-      'Résumé de la commande',
-    );
+    expect(el.querySelector('app-cart-summary')?.getAttribute('aria-label')).toBe('Order summary');
   });
 });

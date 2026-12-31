@@ -18,7 +18,5 @@ test('adding the same product twice merges into a single cart line', async ({ pa
 
   await page.goto('/store/demo/cart');
   await expect(page.getByRole('button', { name: /^Increase quantity of / })).toHaveCount(1);
-  await expect(page.getByRole('region', { name: 'Résumé de la commande' })).toContainText(
-    '2 items',
-  );
+  await expect(page.getByRole('region', { name: 'Order summary' })).toContainText('2 items');
 });

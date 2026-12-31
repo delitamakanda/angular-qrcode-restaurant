@@ -1,0 +1,261 @@
+{
+  "common": {
+    "remove": "Supprimer",
+    "retry": "Réessayer",
+    "cancel": "Annuler",
+    "close": "Fermer",
+    "clear": "Vider",
+    "apply": "Appliquer",
+    "backToMenu": "Retour au menu",
+    "backToSettings": "Retour aux paramètres",
+    "backToHome": "Retour à l'accueil",
+    "note": "Note",
+    "total": "Total : {{amount}}",
+    "itemOne": "article",
+    "itemOther": "articles",
+    "loadingMenu": "Chargement du menu…",
+    "loadingOrder": "Chargement de votre commande…",
+    "loading": "Chargement..."
+  },
+  "language": {
+    "title": "Langue"
+  },
+  "orderMode": {
+    "label": "Mode de commande",
+    "dine_in": "Sur place",
+    "take_away": "À emporter",
+    "delivery": "Livraison"
+  },
+  "orderStatus": {
+    "pending": "En attente",
+    "accepted": "Acceptée",
+    "preparing": "En préparation",
+    "ready": "Prête",
+    "cancelled": "Annulée",
+    "completed": "Terminée"
+  },
+  "header": {
+    "store": "Restaurant",
+    "open": "Ouvert",
+    "closed": "Fermé",
+    "home": "Accueil",
+    "settings": "Paramètres",
+    "installApp": "Installer l'application",
+    "reloadPage": "Recharger la page"
+  },
+  "splash": {
+    "logoAlt": "QR Code Restaurant",
+    "loading": "Chargement"
+  },
+  "welcome": {
+    "closedMessage": "Ce restaurant est actuellement fermé. La commande est indisponible pour le moment.",
+    "selectMode": "Choisissez votre mode de commande",
+    "restaurant": "Restaurant",
+    "logoAlt": "Logo {{name}}",
+    "estimatedWait": "Attente estimée : {{minutes}} min"
+  },
+  "promo": {
+    "bannerLabel": "Offre promotionnelle",
+    "use": "Utilisez le code",
+    "copy": "Copier le code",
+    "copied": "Copié",
+    "codeCopied": "Code copié"
+  },
+  "profile": {
+    "title": "Profil"
+  },
+  "cart": {
+    "title": "Panier",
+    "emptyTitle": "Votre panier est vide",
+    "emptyDescription": "Ajoutez des produits depuis le menu.",
+    "viewMenu": "Voir le menu",
+    "checkout": "Commander",
+    "removeItem": "Retirer {{name}} du panier",
+    "summaryLabel": "Résumé de la commande",
+    "viewCart": "Voir le panier"
+  },
+  "quantity": {
+    "decrease": "Diminuer la quantité de {{name}}",
+    "increase": "Augmenter la quantité de {{name}}"
+  },
+  "checkout": {
+    "title": "Paiement",
+    "errorsTitle": "Votre commande n'a pas pu être passée. Veuillez corriger :",
+    "couponCode": "Code promo (facultatif)",
+    "couponApplied": "{{code}} appliqué : −{{amount}}",
+    "name": "Nom",
+    "phone": "Numéro de téléphone",
+    "countryLabel": "Pays / indicatif",
+    "paymentMethod": "Mode de paiement",
+    "cash": "Espèces",
+    "card": "Visa/Mastercard",
+    "orderNote": "Note de commande (facultatif)",
+    "noteCount": "{{count}}/{{max}} caractères",
+    "submit": "Valider",
+    "errors": {
+      "required": "Champ obligatoire",
+      "phoneRequired": "Le numéro de téléphone est obligatoire",
+      "phoneInvalid": "Saisissez un numéro de téléphone valide, p. ex. +33606787045",
+      "couponEmpty": "Saisissez un code promo",
+      "couponInvalid": "Code promo invalide ou expiré",
+      "couponCheck": "Impossible de vérifier le code promo, veuillez réessayer",
+      "validation": "Votre commande n'a pas pu être validée, veuillez la vérifier et réessayer."
+    },
+    "toast": {
+      "couponApplied": "Code promo {{code}} appliqué",
+      "couponRemoved": "Code promo retiré",
+      "orderPlaced": "Commande {{number}} passée"
+    }
+  },
+  "countries": {
+    "FR": "France",
+    "BE": "Belgique",
+    "CH": "Suisse",
+    "GB": "Royaume-Uni",
+    "DE": "Allemagne",
+    "ES": "Espagne",
+    "IT": "Italie",
+    "US": "États-Unis",
+    "CA": "Canada",
+    "TW": "Taïwan"
+  },
+  "menu": {
+    "searchLabel": "Rechercher un produit",
+    "categoriesNav": "Catégories du menu",
+    "noResultsFor": "Aucun résultat pour « {{term}} »",
+    "clearSearch": "Effacer la recherche",
+    "resultsNone": "Aucun résultat",
+    "resultsOne": "{{count}} résultat",
+    "resultsOther": "{{count}} résultats",
+    "addedToCart": "{{name}} ajouté au panier",
+    "card": {
+      "addToCart": "Ajouter au panier",
+      "added": "Ajouté",
+      "addToCartAria": "Ajouter au panier : {{name}}",
+      "addedAria": "Ajouté au panier : {{name}}",
+      "addFavorite": "Ajouter aux favoris : {{name}}",
+      "removeFavorite": "Retirer des favoris : {{name}}",
+      "favoriteAdded": "Ajouté aux favoris",
+      "favoriteRemoved": "Retiré des favoris"
+    },
+    "badge": {
+      "popular": "Populaire",
+      "new": "Nouveau",
+      "soldOut": "Épuisé"
+    }
+  },
+  "customization": {
+    "loading": "Chargement des options…",
+    "loadError": "Impossible de charger les options de ce produit.",
+    "basePrice": "Prix de base : {{amount}}",
+    "add": "Ajouter · {{amount}}",
+    "required": "Obligatoire",
+    "optional": "Facultatif",
+    "unavailable": "(indisponible)",
+    "clearGroup": "Effacer {{name}}",
+    "noteLabel": "Note (facultatif)",
+    "notePlaceholder": "Ex. : sans paille",
+    "ruleUpTo": "Choisissez jusqu'à {{max}}",
+    "ruleExactly": "Choisissez exactement {{max}}",
+    "ruleRange": "Choisissez de {{min}} à {{max}}",
+    "maxReached": "Maximum de {{max}} atteint",
+    "missingOne": "Choisissez au moins {{count}} option pour {{name}} ({{selected}} sélectionnée).",
+    "missingOther": "Choisissez au moins {{count}} options pour {{name}} ({{selected}} sélectionnées).",
+    "deltaPlus": "plus {{amount}}",
+    "deltaMinus": "moins {{amount}}"
+  },
+  "order": {
+    "number": "Numéro de commande",
+    "status": "Statut",
+    "mode": "Mode",
+    "estimatedTime": "Heure estimée",
+    "subtotal": "Sous-total",
+    "discount": "Remise",
+    "fees": "Frais",
+    "total": "Total",
+    "confirmationLabel": "Confirmation de commande",
+    "confirmed": "Commande confirmée",
+    "loadFailed": "Commande introuvable ou erreur réseau. Veuillez réessayer plus tard.",
+    "track": "Suivre ma commande"
+  },
+  "tracking": {
+    "title": "Suivi de commande",
+    "notFoundTitle": "Commande introuvable",
+    "notFoundDescription": "Impossible de charger cette commande. Vérifiez votre connexion et réessayez.",
+    "placed": "Passée le",
+    "runningLate": "Votre commande a du retard",
+    "progress": "Progression de la commande",
+    "stateDone": "Terminée",
+    "stateCurrent": "En cours",
+    "stateUpcoming": "À venir",
+    "stateError": "Annulée",
+    "live": "En direct",
+    "etaIn": "dans {{minutes}} min",
+    "etaLate": "{{minutes}} min de retard",
+    "etaSoon": "moins d'1 min",
+    "loadFailed": "Commande introuvable ou erreur réseau."
+  },
+  "history": {
+    "title": "Mes commandes",
+    "loading": "Chargement de vos commandes…",
+    "loadError": "Impossible de charger vos commandes. Vérifiez votre connexion et réessayez.",
+    "emptyTitle": "Aucune commande pour le moment",
+    "browseMenu": "Parcourir le menu",
+    "confirmClear": "Vider l'historique de vos commandes sur cet appareil ?",
+    "clearHistory": "Vider l'historique",
+    "cleared": "Historique des commandes vidé",
+    "itemAria": "Commande {{number}}, {{status}}",
+    "unavailableTitle": "Détails indisponibles",
+    "unavailableMeta": "Commande {{id}} · {{date}}",
+    "unavailableRemove": "Retirer la commande {{id}} de l'historique"
+  },
+  "admin": {
+    "backToDashboard": "Retour au tableau de bord",
+    "dashboardTitle": "Tableau de bord",
+    "manageMenu": "Gérer la disponibilité du menu",
+    "loadingOrders": "Chargement des commandes…",
+    "ordersError": "Impossible de charger les commandes. Vérifiez votre connexion et réessayez.",
+    "noOrders": "Aucune commande",
+    "keyFigures": "Chiffres clés",
+    "kpiOrders": "Commandes",
+    "kpiRevenue": "Chiffre d'affaires",
+    "kpiAverage": "Panier moyen",
+    "kpiInProgress": "En cours",
+    "ordersByStatus": "Commandes par statut",
+    "latestOrders": "Dernières commandes",
+    "menuTitle": "Disponibilité du menu",
+    "menuError": "Impossible de charger le menu. Vérifiez votre connexion et réessayez.",
+    "noProducts": "Aucun produit",
+    "soldOut": "Épuisé",
+    "onSale": "En vente",
+    "soldOutSwitch": "{{name}} en rupture",
+    "cancelOrderAria": "Commande {{number}} : annuler",
+    "markOrderAria": "Commande {{number}} : marquer comme {{status}}",
+    "markOrder": "Marquer comme {{status}}",
+    "itemReadOnly": "{{name}} est en lecture seule : vous n'êtes pas autorisé à modifier sa disponibilité.",
+    "itemUpdateFailed": "Impossible de mettre à jour {{name}}. Réessayez.",
+    "itemSoldOutAnnouncement": "{{name}} : marqué comme épuisé",
+    "itemOnSaleAnnouncement": "{{name}} : de nouveau en vente",
+    "menuLoadFailed": "Impossible de charger le menu.",
+    "orderReadOnly": "La commande {{number}} est en lecture seule : vous n'êtes pas autorisé à modifier son statut.",
+    "orderConflict": "La commande {{number}} ne peut plus être modifiée ainsi. Rechargez la liste.",
+    "orderUpdateFailed": "Impossible de mettre à jour la commande {{number}}. Réessayez.",
+    "orderStatusAnnouncement": "Commande {{number}} : {{status}}",
+    "ordersLoadFailed": "Impossible de charger les commandes."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "adminDashboard": "Tableau de bord administrateur",
+    "appearance": "Apparence",
+    "themeSystem": "Système",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "about": "À propos",
+    "version": "Version",
+    "restaurant": "Restaurant"
+  },
+  "errors": {
+    "notFound": "Page introuvable.",
+    "generic": "Une erreur s'est produite, veuillez réessayer."
+  }
+}

@@ -10,10 +10,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Store } from '@app/core/models/store.model';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-store-switcher',
-  imports: [ReactiveFormsModule],
+  imports: [TranslocoPipe, ReactiveFormsModule],
   templateUrl: './store-switcher.html',
   styleUrl: './store-switcher.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

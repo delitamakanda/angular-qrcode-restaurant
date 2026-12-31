@@ -4,21 +4,27 @@
   @if (cartStore.items().length === 0) {
     <app-empty-state
       icon="@tui.shopping-cart"
-      title="Your cart is empty"
-      description="Add products from the menu."
+      [title]="'cart.emptyTitle' | transloco"
+      [description]="'cart.emptyDescription' | transloco"
     >
-      <button tuiButton type="button" (click)="goToMenu()">View menu</button>
+      <button tuiButton type="button" (click)="goToMenu()">
+        {{ 'cart.viewMenu' | transloco }}
+      </button>
     </app-empty-state>
   } @else {
     <ul class="cart-sheet__list">
       @for (item of cartStore.items(); track item.id) {
         <li class="cart-sheet__item">
-          <span class="cart-sheet__swipe-action" aria-hidden="true">Remove</span>
+          <span class="cart-sheet__swipe-action" aria-hidden="true">{{
+            'common.remove' | transloco
+          }}</span>
           <div class="cart-sheet__row" appSwipeAction (swiped)="onRemove(item.id, item.name)">
             <div class="cart-sheet__info">
               <strong>{{ item.name }}</strong>
               <div>{{ item.quantity }} x {{ item.unit_base_price | currencyFormat }}</div>
-              <div>Total: {{ item.total_price | currencyFormat }}</div>
+              <div>
+                {{ 'common.total' | transloco: { amount: (item.total_price | currencyFormat) } }}
+              </div>
             </div>
             <div class="cart-sheet__actions">
               <app-quantity-stepper
@@ -31,11 +37,11 @@
                 type="button"
                 appearance="flat"
                 size="m"
-                [attr.aria-label]="'Remove ' + item.name + ' from cart'"
+                [attr.aria-label]="'cart.removeItem' | transloco: { name: item.name }"
                 data-cart-remove
                 (click)="onRemove(item.id, item.name)"
               >
-                Remove
+                {{ 'common.remove' | transloco }}
               </button>
             </div>
           </div>
@@ -44,8 +50,12 @@
     </ul>
 
     <footer class="cart-sheet__footer">
-      <strong>Total: {{ cartStore.total() | currencyFormat }}</strong>
-      <button tuiButton type="button" size="l" (click)="checkout()">Checkout</button>
+      <strong>{{
+        'common.total' | transloco: { amount: (cartStore.total() | currencyFormat) }
+      }}</strong>
+      <button tuiButton type="button" size="l" (click)="checkout()">
+        {{ 'cart.checkout' | transloco }}
+      </button>
     </footer>
   }
 </div>

@@ -10,7 +10,9 @@ test('settings page is reachable from the header and shows its sections', async 
   for (const name of ['Language', 'Appearance', 'About']) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
-  await expect(page.getByText('Coming soon')).toHaveCount(1);
+  await expect(
+    page.getByRole('main').getByRole('radiogroup', { name: 'Language' }).getByRole('radio'),
+  ).toHaveCount(3);
 
   await page.getByRole('link', { name: 'Back to home' }).click();
   await expect(page).toHaveURL(/\/store\/demo\/welcome$/);

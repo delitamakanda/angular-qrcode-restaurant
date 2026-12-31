@@ -1,3 +1,4 @@
+import { TranslateFn } from '@app/core/i18n/i18n.service';
 import { CartItem, CartSelectedOption } from '@app/core/models/cart.model';
 import { MenuItem } from '@app/core/models/menu-item.model';
 import { ModifierGroup } from '@app/core/models/modifier.model';
@@ -5,23 +6,25 @@ import { ModifierGroup } from '@app/core/models/modifier.model';
 /** Selected option ids, keyed by modifier group id. */
 export type Selection = Partial<Record<string, string[]>>;
 
-const formatAmount = (value: number): string =>
-  new Intl.NumberFormat('en-US', {
+const formatAmount = (value: number, locale: string): string =>
+  new Intl.NumberFormat(locale, {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 2,
   }).format(value);
 
 /** Signed delta for display ("+$1.50", "−$1.00" with U+2212); empty when there is no delta. */
-export function deltaLabel(delta: number): string {
+export function deltaLabel(delta: number, locale = 'en-US'): string {
   if (!delta) return '';
-  return `${delta > 0 ? '+' : '\u2212'}${formatAmount(Math.abs(delta))}`;
+  return `${delta > 0 ? '+' : '\u2212'}${formatAmount(Math.abs(delta), locale)}`;
 }
 
 /** Delta spelled out for assistive technology ("plus $1.50", "minus $1.00"). */
-export function deltaSpokenLabel(delta: number): string {
+export function deltaSpokenLabel(delta: number, t: TranslateFn, locale = 'en-US'): string {
   if (!delta) return '';
-  return `${delta > 0 ? 'plus' : 'minus'} ${formatAmount(Math.abs(delta))}`;
+  return t(delta > 0 ? 'customization.deltaPlus' : 'customization.deltaMinus', {
+    amount: formatAmount(Math.abs(delta), locale),
+  });
 }
 
 export function maxSelect(group: ModifierGroup): number {
@@ -43,13 +46,13 @@ export function isSingleChoice(group: ModifierGroup): boolean {
 }
 
 /** Instruction shown for multi-choice groups ("Choose up to 3", "Choose exactly 2", "Choose 2 to 3"). */
-export function selectionRule(group: ModifierGroup): string {
+export function selectionRule(group: ModifierGroup, t: TranslateFn): string {
   if (isSingleChoice(group)) return '';
   const min = minSelect(group);
   const max = maxSelect(group);
-  if (min === 0) return `Choose up to ${String(max)}`;
-  if (min === max) return `Choose exactly ${String(max)}`;
-  return `Choose ${String(min)} to ${String(max)}`;
+  if (min === 0) return t('customization.ruleUpTo', { max });
+  if (min === max) return t('customization.ruleExactly', { max });
+  return t('customization.ruleRange', { min, max });
 }
 
 export function missingGroups(groups: ModifierGroup[], selection: Selection): ModifierGroup[] {

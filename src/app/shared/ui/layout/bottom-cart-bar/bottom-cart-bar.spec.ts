@@ -77,7 +77,7 @@ describe('BottomCartBar', () => {
 
     expect(button()?.textContent).toContain('4 items');
     expect(el.querySelector('strong')?.textContent.trim()).toBe(
-      new CurrencyFormatPipe().transform(store.total()),
+      TestBed.runInInjectionContext(() => new CurrencyFormatPipe().transform(store.total())),
     );
 
     store.items.set([]);

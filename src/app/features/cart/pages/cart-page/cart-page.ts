@@ -14,13 +14,14 @@ import { EmptyState } from '@shared/ui/layout/empty-state/empty-state';
 import { CartItemList } from '../../components/cart-item-list/cart-item-list';
 import { CartSummary } from '../../components/cart-summary/cart-summary';
 import { focusAfterRemoval } from '../../utils/focus-after-removal';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-cart-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cart-page.html',
   styleUrl: './cart-page.css',
-  imports: [TuiButton, EmptyState, CartSummary, CartItemList],
+  imports: [TranslocoPipe, TuiButton, EmptyState, CartSummary, CartItemList],
 })
 export class CartPage {
   protected readonly cartStore = inject(CartStore);

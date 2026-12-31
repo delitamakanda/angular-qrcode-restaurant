@@ -16,10 +16,19 @@ import { ShopStore } from '@app/state/shop.store';
 import { OrderModeSelector } from '../../components/order-mode-selector/order-mode-selector';
 import { StoreHero } from '../../components/store-hero/store-hero';
 import { StoreSwitcher } from '../../components/store-switcher/store-switcher';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LanguageSwitcher } from '@shared/ui/forms/language-switcher/language-switcher';
 
 @Component({
   selector: 'app-welcome-page',
-  imports: [StoreHero, OrderModeSelector, StoreSwitcher, CouponBanner],
+  imports: [
+    LanguageSwitcher,
+    TranslocoPipe,
+    StoreHero,
+    OrderModeSelector,
+    StoreSwitcher,
+    CouponBanner,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './welcome-page.html',
   styleUrl: './welcome-page.css',

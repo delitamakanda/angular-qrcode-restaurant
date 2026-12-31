@@ -4,7 +4,7 @@
     type="button"
     appearance="secondary"
     size="m"
-    [attr.aria-label]="'Decrease quantity of ' + label()"
+    [attr.aria-label]="'quantity.decrease' | transloco: { name: label() }"
     [disabled]="value() <= min()"
     (click)="changed.emit(value() - 1)"
   >
@@ -16,7 +16,7 @@
     type="button"
     appearance="secondary"
     size="m"
-    [attr.aria-label]="'Increase quantity of ' + label()"
+    [attr.aria-label]="'quantity.increase' | transloco: { name: label() }"
     [disabled]="value() >= max()"
     (click)="changed.emit(value() + 1)"
   >

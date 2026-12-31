@@ -3,12 +3,13 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
 import { PhoneMaskPipe } from '../../../pipes/phone-mask.pipe';
 import { CountryCode, DEFAULT_COUNTRY, PHONE_COUNTRIES, findCountry } from './phone-countries';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 const MAX_E164_DIGITS = 15;
 
 @Component({
   selector: 'app-phone-input',
-  imports: [TuiTextfield, TuiLabel, TuiInput, PhoneMaskPipe],
+  imports: [TranslocoPipe, TuiTextfield, TuiLabel, TuiInput, PhoneMaskPipe],
   templateUrl: './phone-input.html',
   styleUrl: './phone-input.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -22,7 +23,8 @@ const MAX_E164_DIGITS = 15;
 })
 export class PhoneInput implements ControlValueAccessor {
   readonly inputId = input('phone');
-  readonly label = input('Phone number');
+  /** Overrides the default "Phone number" label. */
+  readonly label = input<string>();
   readonly required = input(false);
   readonly ariaInvalid = input<'true' | 'false' | null>(null);
   readonly ariaDescribedby = input<string | null>(null);

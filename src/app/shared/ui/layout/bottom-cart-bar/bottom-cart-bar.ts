@@ -11,10 +11,11 @@ import {
 import { CartStore } from '@app/state/cart.store';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { TuiButton } from '@taiga-ui/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-bottom-cart-bar',
-  imports: [CurrencyFormatPipe, TuiButton],
+  imports: [TranslocoPipe, CurrencyFormatPipe, TuiButton],
   templateUrl: './bottom-cart-bar.html',
   styleUrl: './bottom-cart-bar.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

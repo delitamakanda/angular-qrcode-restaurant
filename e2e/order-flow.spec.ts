@@ -46,7 +46,7 @@ test('customer can order a product in dine-in mode', async ({ page }) => {
   await addClassicMilkTea(page);
 
   await page.getByRole('button', { name: /View cart/ }).click();
-  const cart = page.getByRole('dialog', { name: 'Panier' });
+  const cart = page.getByRole('dialog', { name: 'Cart' });
   await expect(cart.getByText('Classic Milk Tea')).toBeVisible();
   await cart.getByRole('button', { name: 'Checkout' }).click();
 

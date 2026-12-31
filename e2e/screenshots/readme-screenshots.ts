@@ -51,7 +51,7 @@ test('generate README screenshots', async ({ page }) => {
 
   // 04 - cart
   await page.getByRole('button', { name: /View cart/ }).click();
-  const cart = page.getByRole('dialog', { name: 'Panier' });
+  const cart = page.getByRole('dialog', { name: 'Cart' });
   await expect(cart.getByText('Classic Milk Tea')).toBeVisible();
   await capture(page, '04-cart');
 
