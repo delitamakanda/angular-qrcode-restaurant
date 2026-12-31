@@ -99,6 +99,22 @@ describe('OrderTrackingPage', () => {
     expect(root.textContent).not.toContain('Placed');
   });
 
+  it('shows a loading status until the order arrives', async () => {
+    const pending = new Subject<Order>();
+    getOrder.mockReturnValue(pending);
+    const harness = await render();
+    const root = el(harness);
+
+    expect(root.querySelector('[role=status]')?.textContent).toContain('Loading your order');
+    expect(root.querySelector('app-empty-state')).toBeNull();
+
+    pending.next(ORDER);
+    harness.detectChanges();
+
+    expect(root.textContent).not.toContain('Loading your order');
+    expect(root.textContent).toContain('A001');
+  });
+
   it('shows the error state and retries', async () => {
     getOrder.mockReturnValueOnce(throwError(() => new Error('404')));
     const harness = await render('/store/demo/tracking/unknown');
