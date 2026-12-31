@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { baseUrlInterceptor } from '@app/core/interceptors/base-url.interceptor';
 import { APP_TOKEN_CONFIG } from '@app/core/config/app.token';
 import { Promotion } from '@app/core/models/promotion.model';
 import { PromotionApiService } from './promotion-api.service';
@@ -22,7 +23,7 @@ describe('PromotionApiService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [
-        provideHttpClient(),
+        provideHttpClient(withInterceptors([baseUrlInterceptor])),
         provideHttpClientTesting(),
         { provide: APP_TOKEN_CONFIG, useValue: { BASE_API_URL: 'http://api' } },
       ],
