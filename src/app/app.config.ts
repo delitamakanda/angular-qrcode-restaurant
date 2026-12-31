@@ -15,6 +15,7 @@ import {
 } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { loadingInterceptor } from './core/interceptors/loading.interceptor';
+import { baseUrlInterceptor } from './core/interceptors/base-url.interceptor';
 import { errorInterceptor } from './core/interceptors/error.interceptor';
 import { localeInterceptor } from './core/interceptors/locale.interceptor';
 import { APP_TOKEN_CONFIG } from './core/config/app.token';
@@ -29,7 +30,12 @@ export const appConfig: ApplicationConfig = {
     provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),
     provideHttpClient(
-      withInterceptors([loadingInterceptor, errorInterceptor, localeInterceptor]),
+      withInterceptors([
+        baseUrlInterceptor,
+        loadingInterceptor,
+        errorInterceptor,
+        localeInterceptor,
+      ]),
       withFetch(),
     ),
     {
