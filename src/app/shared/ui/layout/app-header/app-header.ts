@@ -8,10 +8,21 @@ import { TuiBadge, TuiStatus } from '@taiga-ui/kit';
 import { filter } from 'rxjs';
 import { PlatformService } from '@app/core/services/platform.service';
 import { ShopStore } from '@app/state/shop.store';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LanguageSwitcher } from '@shared/ui/forms/language-switcher/language-switcher';
 
 @Component({
   selector: 'app-app-header',
-  imports: [NgOptimizedImage, RouterLink, TuiButton, TuiBadge, TuiIcon, TuiStatus],
+  imports: [
+    LanguageSwitcher,
+    TranslocoPipe,
+    NgOptimizedImage,
+    RouterLink,
+    TuiButton,
+    TuiBadge,
+    TuiIcon,
+    TuiStatus,
+  ],
   templateUrl: './app-header.html',
   styleUrl: './app-header.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

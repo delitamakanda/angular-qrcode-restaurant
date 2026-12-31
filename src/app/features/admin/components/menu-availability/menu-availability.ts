@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { MenuItem } from '@app/core/models/menu-item.model';
 import { MenuAvailabilityGroup } from '@app/state/admin-menu.store';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 export interface SoldOutChange {
   readonly itemId: string;
@@ -10,7 +11,7 @@ export interface SoldOutChange {
 
 @Component({
   selector: 'app-menu-availability',
-  imports: [CurrencyFormatPipe],
+  imports: [TranslocoPipe, CurrencyFormatPipe],
   templateUrl: './menu-availability.html',
   styleUrl: './menu-availability.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

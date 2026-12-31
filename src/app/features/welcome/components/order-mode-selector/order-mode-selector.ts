@@ -1,21 +1,21 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { OrderMode } from '@app/core/models/store.model';
 import { TuiButton, TuiIcon } from '@taiga-ui/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 interface ModeOption {
-  readonly label: string;
   readonly icon: string;
 }
 
 const MODE_OPTIONS: Record<OrderMode, ModeOption> = {
-  dine_in: { label: 'Dine in', icon: '@tui.hand-platter' },
-  take_away: { label: 'Take away', icon: '@tui.hamburger' },
-  delivery: { label: 'Delivery', icon: '@tui.motorbike' },
+  dine_in: { icon: '@tui.hand-platter' },
+  take_away: { icon: '@tui.hamburger' },
+  delivery: { icon: '@tui.motorbike' },
 };
 
 @Component({
   selector: 'app-order-mode-selector',
-  imports: [TuiButton, TuiIcon],
+  imports: [TranslocoPipe, TuiButton, TuiIcon],
   templateUrl: './order-mode-selector.html',
   styleUrl: './order-mode-selector.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

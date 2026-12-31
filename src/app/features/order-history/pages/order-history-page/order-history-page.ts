@@ -21,6 +21,8 @@ import { ShopStore } from '@app/state/shop.store';
 import { EmptyState } from '@shared/ui/layout/empty-state/empty-state';
 import { OrderHistoryItem } from '../../components/order-history-item/order-history-item';
 import { OrderHistoryUnavailableItem } from '../../components/order-history-unavailable-item/order-history-unavailable-item';
+import { I18nService } from '@app/core/i18n/i18n.service';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 /** A local history entry, with its order when the API still knows it. */
 interface HistoryRow {
@@ -46,7 +48,14 @@ type FetchResult =
 
 @Component({
   selector: 'app-order-history-page',
-  imports: [RouterLink, TuiButton, EmptyState, OrderHistoryItem, OrderHistoryUnavailableItem],
+  imports: [
+    TranslocoPipe,
+    RouterLink,
+    TuiButton,
+    EmptyState,
+    OrderHistoryItem,
+    OrderHistoryUnavailableItem,
+  ],
   templateUrl: './order-history-page.html',
   styleUrl: './order-history-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -56,6 +65,7 @@ export class OrderHistoryPage {
   private readonly history = inject(OrderHistoryStore);
   private readonly shopStore = inject(ShopStore);
   private readonly notifications = inject(NotificationService);
+  private readonly i18n = inject(I18nService);
 
   private readonly attempt = signal(0);
   protected readonly confirmingClear = signal(false);
@@ -149,6 +159,6 @@ export class OrderHistoryPage {
   protected confirmClear(): void {
     this.history.clear();
     this.confirmingClear.set(false);
-    this.notifications.success('Order history cleared');
+    this.notifications.success(this.i18n.t('history.cleared'));
   }
 }

@@ -12,7 +12,9 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TuiButton } from '@taiga-ui/core';
-import { ORDER_STATUS_LABELS } from '@app/core/constants/order.constants';
+import { orderStatusKey } from '@app/core/constants/order.constants';
+import { I18nService } from '@app/core/i18n/i18n.service';
+import { LanguageStore } from '@app/state/language.store';
 import { OrderStatus } from '@app/core/models/order.model';
 import { OrderLiveBanner } from '@app/features/order-tracking/components/order-live-banner/order-live-banner';
 import { OrderStatusTimeline } from '@app/features/order-tracking/components/order-status-timeline/order-status-timeline';
@@ -21,6 +23,7 @@ import { OrderTrackingStore } from '@app/state/order-tracking.store';
 import { ShopStore } from '@app/state/shop.store';
 import { CurrencyFormatPipe } from '@shared/pipes/currency-format.pipe';
 import { EmptyState } from '@shared/ui/layout/empty-state/empty-state';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 const ETA_REFRESH_MS = 30_000;
 
@@ -32,6 +35,7 @@ function orderStatus(order: { status?: OrderStatus }): OrderStatus {
 @Component({
   selector: 'app-order-tracking-page',
   imports: [
+    TranslocoPipe,
     RouterLink,
     TuiButton,
     DatePipe,
@@ -48,6 +52,8 @@ export class OrderTrackingPage {
   private readonly route = inject(ActivatedRoute);
   private readonly store = inject(OrderTrackingStore);
   private readonly shop = inject(ShopStore);
+  private readonly i18n = inject(I18nService);
+  protected readonly locale = inject(LanguageStore).locale;
 
   private readonly orderId = signal<string | null>(null);
 
@@ -62,7 +68,7 @@ export class OrderTrackingPage {
   protected readonly statusLabel = computed(() => {
     // Orders created through checkout may lack a status in the mock data.
     const status: OrderStatus | undefined = this.order()?.status;
-    return ORDER_STATUS_LABELS[status ?? 'pending'];
+    return this.i18n.t(orderStatusKey(status ?? 'pending'));
   });
 
   private readonly now = signal(Date.now());
@@ -75,13 +81,13 @@ export class OrderTrackingPage {
     const status = orderStatus(order);
     if (status === 'cancelled') return null;
     if (status === 'ready' || status === 'completed') {
-      return { target: null, text: ORDER_STATUS_LABELS[status], late: false };
+      return { target: null, text: this.i18n.t(orderStatusKey(status)), late: false };
     }
     const eta = computeEta(order, this.shop.estimatedWaitTime(), this.now());
     if (!eta) return null;
     return {
       target: eta.target,
-      text: formatMinutesLeft(eta.minutesLeft),
+      text: formatMinutesLeft(eta.minutesLeft, (key, params) => this.i18n.t(key, params)),
       late: eta.minutesLeft <= -1,
     };
   });

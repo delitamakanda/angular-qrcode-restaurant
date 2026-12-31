@@ -1,9 +1,9 @@
 <section class="checkout-page">
-  <h1>Checkout</h1>
+  <h1>{{ 'checkout.title' | transloco }}</h1>
 
   @if (serverErrors().length > 0) {
     <div #errorSummary class="checkout-page__errors" role="alert" tabindex="-1">
-      <p class="checkout-page__errors-title">Your order could not be placed. Please fix:</p>
+      <p class="checkout-page__errors-title">{{ 'checkout.errorsTitle' | transloco }}</p>
       <ul>
         @for (message of serverErrors(); track $index) {
           <li>{{ message }}</li>
@@ -35,7 +35,9 @@
   </div>
 
   <div class="checkout-page__field checkout-page__note">
-    <label for="order-note" class="checkout-page__note-label">Order note (optional)</label>
+    <label for="order-note" class="checkout-page__note-label">{{
+      'checkout.orderNote' | transloco
+    }}</label>
     <textarea
       id="order-note"
       class="checkout-page__note-input"
@@ -45,13 +47,13 @@
       aria-describedby="order-note-count"
     ></textarea>
     <p id="order-note-count" class="checkout-page__note-count">
-      {{ noteLength() }}/{{ noteMaxLength }} characters
+      {{ 'checkout.noteCount' | transloco: { count: noteLength(), max: noteMaxLength } }}
     </p>
   </div>
 
   <app-cart-summary [count]="cartStore.count()" [total]="cartStore.total()">
     <button tuiButton type="submit" form="checkout-form" size="l" [disabled]="!canSubmit()">
-      Submit
+      {{ 'checkout.submit' | transloco }}
     </button>
   </app-cart-summary>
 </section>

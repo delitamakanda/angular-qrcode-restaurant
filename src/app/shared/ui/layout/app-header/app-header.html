@@ -1,5 +1,5 @@
 <header
-  class="app-header flex items-center justify-between px-4 py-2 bg-surface text-ink border-gray-200 shadow-sm md:px-6"
+  class="app-header flex flex-wrap items-center justify-between gap-y-1 px-4 py-2 bg-surface text-ink border-gray-200 shadow-sm md:px-6"
 >
   <div class="app-header__brand flex min-w-0 items-center gap-3">
     @if (!logoFailed()) {
@@ -13,7 +13,7 @@
       />
     }
     <p class="app-header__title text-lg font-semibold text-ink md:text-xl">
-      {{ store()?.name || 'Store' }}
+      {{ store()?.name || ('header.store' | transloco) }}
     </p>
     @if (store()) {
       <div
@@ -24,14 +24,22 @@
         [appearance]="isOpen() ? 'positive' : 'negative'"
         [class.closed]="!isOpen()"
       >
-        {{ isOpen() ? 'Open' : 'Closed' }}
+        {{ (isOpen() ? 'header.open' : 'header.closed') | transloco }}
       </div>
     }
   </div>
-  <a routerLink="./welcome" class="app-header__link shrink-0" aria-label="Home">
+  <a
+    routerLink="./welcome"
+    class="app-header__link shrink-0"
+    [attr.aria-label]="'header.home' | transloco"
+  >
     <tui-icon icon="@tui.home" aria-hidden="true"></tui-icon>
   </a>
-  <a routerLink="./settings" class="app-header__link shrink-0" aria-label="Settings">
+  <a
+    routerLink="./settings"
+    class="app-header__link shrink-0"
+    [attr.aria-label]="'header.settings' | transloco"
+  >
     <tui-icon icon="@tui.settings" aria-hidden="true"></tui-icon>
   </a>
   <div class="app-header__actions flex gap-2">
@@ -41,10 +49,10 @@
         appearance="secondary"
         size="s"
         type="button"
-        aria-label="Install app"
+        [attr.aria-label]="'header.installApp' | transloco"
         (click)="installApp()"
       >
-        Install app
+        {{ 'header.installApp' | transloco }}
       </button>
     }
     <button
@@ -52,10 +60,11 @@
       appearance="secondary"
       size="s"
       type="button"
-      aria-label="Reload page"
+      [attr.aria-label]="'header.reloadPage' | transloco"
       (click)="reloadPage()"
     >
       <tui-icon icon="@tui.loader-pinwheel" aria-hidden="true"></tui-icon>
     </button>
   </div>
+  <app-language-switcher class="app-header__language" />
 </header>

@@ -1,4 +1,4 @@
-<nav class="menu-category-selection" aria-label="Catégories du menu">
+<nav class="menu-category-selection" [attr.aria-label]="'menu.categoriesNav' | transloco">
   @for (category of categories(); track category.id) {
     <button
       #chip

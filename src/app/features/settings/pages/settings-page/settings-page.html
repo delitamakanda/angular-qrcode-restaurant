@@ -1,18 +1,20 @@
 <div class="settings-page flex flex-col gap-4 px-4 py-4">
-  <a routerLink="../welcome" class="settings-page__back">Back to home</a>
+  <a routerLink="../welcome" class="settings-page__back">{{ 'common.backToHome' | transloco }}</a>
 
-  <h1 class="settings-page__title">Settings</h1>
+  <h1 class="settings-page__title">{{ 'settings.title' | transloco }}</h1>
 
-  <a routerLink="../orders" class="settings-page__back">My orders</a>
-  <a routerLink="../admin" class="settings-page__back">Admin dashboard</a>
+  <a routerLink="../orders" class="settings-page__back">{{ 'history.title' | transloco }}</a>
+  <a routerLink="../admin" class="settings-page__back">{{
+    'settings.adminDashboard' | transloco
+  }}</a>
 
   <section class="settings-page__section" aria-labelledby="settings-language-title">
-    <h2 id="settings-language-title">Language</h2>
-    <p class="settings-page__soon">Coming soon</p>
+    <h2 id="settings-language-title">{{ 'language.title' | transloco }}</h2>
+    <app-language-switcher />
   </section>
 
   <section class="settings-page__section" aria-labelledby="settings-appearance-title">
-    <h2 id="settings-appearance-title">Appearance</h2>
+    <h2 id="settings-appearance-title">{{ 'settings.appearance' | transloco }}</h2>
     <div class="settings-page__theme" role="radiogroup" aria-labelledby="settings-appearance-title">
       @for (option of themeOptions; track option.value) {
         <label class="settings-page__theme-option">
@@ -23,21 +25,21 @@
             [checked]="theme.preference() === option.value"
             (change)="theme.setPreference(option.value)"
           />
-          {{ option.label }}
+          {{ option.labelKey | transloco }}
         </label>
       }
     </div>
   </section>
 
   <section class="settings-page__section" aria-labelledby="settings-about-title">
-    <h2 id="settings-about-title">About</h2>
+    <h2 id="settings-about-title">{{ 'settings.about' | transloco }}</h2>
     <dl class="settings-page__about">
       <div>
-        <dt>Version</dt>
+        <dt>{{ 'settings.version' | transloco }}</dt>
         <dd class="settings-page__version">{{ appVersion }}</dd>
       </div>
       <div>
-        <dt>Restaurant</dt>
+        <dt>{{ 'settings.restaurant' | transloco }}</dt>
         <dd class="settings-page__store">{{ store()?.name }}</dd>
       </div>
     </dl>

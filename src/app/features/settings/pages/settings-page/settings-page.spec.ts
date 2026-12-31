@@ -51,12 +51,11 @@ describe('SettingsPage', () => {
     expect(el.querySelector('.settings-page__store')?.textContent.trim()).toBe('Chez Test');
   });
 
-  it('marks language as coming soon without enabled controls', () => {
+  it('offers the language switcher in the language section', () => {
     const [language] = Array.from(render().querySelectorAll('section'));
-    const enabled = 'button:not([disabled]), a, input:not([disabled])';
 
-    expect(language.textContent).toContain('Coming soon');
-    expect(language.querySelectorAll(enabled)).toHaveLength(0);
+    expect(language.querySelector('app-language-switcher')).not.toBeNull();
+    expect(language.querySelectorAll('input[type=radio]')).toHaveLength(3);
   });
 
   it('offers three theme options with System checked by default', () => {

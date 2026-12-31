@@ -32,9 +32,9 @@ describe('MenuAvailability', () => {
   it('renders items grouped by category with their state and an accessible name', () => {
     expect(el.querySelectorAll('h3').length).toBe(2);
     expect(switches().map((s) => s.getAttribute('aria-label'))).toEqual([
-      'Tea en rupture',
-      'Coffee en rupture',
-      'Cake en rupture',
+      'Tea sold out',
+      'Coffee sold out',
+      'Cake sold out',
     ]);
     expect(switches().map((s) => s.checked)).toEqual([false, true, false]);
   });

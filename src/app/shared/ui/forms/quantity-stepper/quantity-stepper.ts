@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { MAX_QUANTITY } from '@app/core/constants/quantity.constants';
 import { TuiButton } from '@taiga-ui/core';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-quantity-stepper',
-  imports: [TuiButton],
+  imports: [TranslocoPipe, TuiButton],
   templateUrl: './quantity-stepper.html',
   styleUrl: './quantity-stepper.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -5,7 +5,7 @@ test('category chips scroll to their section and follow the scroll', async ({ pa
   await page.getByRole('button', { name: 'Dine in' }).click();
   await expect(page).toHaveURL(/\/store\/demo\/menu$/);
 
-  const nav = page.getByRole('navigation', { name: 'Catégories du menu' });
+  const nav = page.getByRole('navigation', { name: 'Menu categories' });
   const chips = nav.getByRole('button');
   await expect(chips.first()).toBeVisible();
   const count = await chips.count();

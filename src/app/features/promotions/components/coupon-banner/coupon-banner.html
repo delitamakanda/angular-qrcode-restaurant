@@ -1,27 +1,29 @@
 @if (visiblePromotion(); as promotion) {
-  <section class="coupon-banner" aria-label="Offre promotionnelle">
+  <section class="coupon-banner" [attr.aria-label]="'promo.bannerLabel' | transloco">
     <div class="coupon-banner__text">
       <p class="coupon-banner__message">
-        Use the code
+        {{ 'promo.use' | transloco }}
         <strong class="coupon-banner__code">{{ promotion.code }}</strong>
         <span class="coupon-banner__discount">{{ discountLabel() }}</span>
       </p>
     </div>
     <div class="coupon-banner__actions">
       <button tuiButton type="button" appearance="primary" size="m" (click)="copy()">
-        {{ copied() ? 'Copied' : 'Copy code' }}
+        {{ (copied() ? 'promo.copied' : 'promo.copy') | transloco }}
       </button>
       <button
         tuiButton
         type="button"
         appearance="secondary"
         size="m"
-        aria-label="Close"
+        [attr.aria-label]="'common.close' | transloco"
         (click)="close()"
       >
-        Close
+        {{ 'common.close' | transloco }}
       </button>
     </div>
-    <p class="coupon-banner__status" aria-live="polite">{{ copied() ? 'Code copied' : '' }}</p>
+    <p class="coupon-banner__status" aria-live="polite">
+      {{ copied() ? ('promo.codeCopied' | transloco) : '' }}
+    </p>
   </section>
 }

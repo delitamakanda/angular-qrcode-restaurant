@@ -16,6 +16,7 @@ import { Order } from '@app/core/models/order.model';
 import { isNotFound } from '@app/core/utils/http-error.util';
 import { OrderHistoryStore } from '@app/state/order-history.store';
 import { OrderConfirmationCard } from '../../components/order-confirmation-card/order-confirmation-card';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 type OrderState =
   | { readonly status: 'loading' }
@@ -24,7 +25,7 @@ type OrderState =
 
 @Component({
   selector: 'app-order-confirmation-page',
-  imports: [RouterLink, TuiButton, OrderConfirmationCard],
+  imports: [TranslocoPipe, RouterLink, TuiButton, OrderConfirmationCard],
   templateUrl: './order-confirmation-page.html',
   styleUrl: './order-confirmation-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

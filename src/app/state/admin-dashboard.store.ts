@@ -1,8 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { OrderApiService } from '@app/core/api/order-api.service';
+import { I18nService, TranslateFn } from '@app/core/i18n/i18n.service';
 import {
   IN_PROGRESS_ORDER_STATUSES,
-  ORDER_STATUS_LABELS,
+  ORDER_STATUS_LIST,
+  orderStatusKey,
   nextStatuses,
   RECENT_ORDERS_LIMIT,
 } from '@app/core/constants/order.constants';
@@ -38,20 +40,21 @@ function totalOf(order: {
 }
 
 /** Distinct messages for a refused write (401/403), a refused transition (409) and the rest. */
-function updateErrorMessage(orderNumber: string, error: unknown): string {
+function updateErrorMessage(orderNumber: string, error: unknown, t: TranslateFn): string {
   const httpStatus = (error as { status?: unknown } | null)?.status;
   if (httpStatus === 401 || httpStatus === 403) {
-    return `Order ${orderNumber} is read-only: you are not allowed to change its status.`;
+    return t('admin.orderReadOnly', { number: orderNumber });
   }
   if (httpStatus === 409) {
-    return `Order ${orderNumber} can no longer be changed this way. Reload the list.`;
+    return t('admin.orderConflict', { number: orderNumber });
   }
-  return `Could not update order ${orderNumber}. Try again.`;
+  return t('admin.orderUpdateFailed', { number: orderNumber });
 }
 
 @Injectable({ providedIn: 'root' })
 export class AdminDashboardStore {
   private readonly orderApi = inject(OrderApiService);
+  private readonly i18n = inject(I18nService);
 
   private readonly _orders = signal<readonly Order[]>([]);
   private readonly _loading = signal(false);
@@ -85,9 +88,10 @@ export class AdminDashboardStore {
   });
 
   readonly statusCounts = computed(() => {
-    const counts = Object.fromEntries(
-      (Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((status) => [status, 0]),
-    ) as Record<OrderStatus, number>;
+    const counts = Object.fromEntries(ORDER_STATUS_LIST.map((status) => [status, 0])) as Record<
+      OrderStatus,
+      number
+    >;
     for (const order of this._orders()) counts[statusOf(order)]++;
     return (Object.keys(counts) as OrderStatus[]).map((status) => ({
       status,
@@ -132,13 +136,18 @@ export class AdminDashboardStore {
           ),
         );
         this._announcement.set(
-          `Order ${order.order_number}: ${ORDER_STATUS_LABELS[updated.status]}`,
+          this.i18n.t('admin.orderStatusAnnouncement', {
+            number: order.order_number,
+            status: this.i18n.t(orderStatusKey(updated.status)),
+          }),
         );
         done();
       },
       error: (error: unknown) => {
         if (currentRequest !== this.requestId) return;
-        this._updateError.set(updateErrorMessage(order.order_number, error));
+        this._updateError.set(
+          updateErrorMessage(order.order_number, error, (key, params) => this.i18n.t(key, params)),
+        );
         done();
       },
     });
@@ -161,7 +170,7 @@ export class AdminDashboardStore {
       error: () => {
         if (currentRequest !== this.requestId) return;
         this._orders.set([]);
-        this._error.set('Could not load the orders.');
+        this._error.set(this.i18n.t('admin.ordersLoadFailed'));
         this._loading.set(false);
       },
     });

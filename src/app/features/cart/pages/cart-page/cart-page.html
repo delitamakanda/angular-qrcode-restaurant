@@ -1,15 +1,17 @@
 <section class="cart-page">
-  <h1>Panier</h1>
+  <h1>{{ 'cart.title' | transloco }}</h1>
 
   <p class="cart-page__live" role="status" aria-live="polite">{{ announcement() }}</p>
 
   @if (cartStore.items().length === 0) {
     <app-empty-state
       icon="@tui.shopping-cart"
-      title="Your cart is empty"
-      description="Add products from the menu."
+      [title]="'cart.emptyTitle' | transloco"
+      [description]="'cart.emptyDescription' | transloco"
     >
-      <button tuiButton type="button" (click)="goToMenu()">View menu</button>
+      <button tuiButton type="button" (click)="goToMenu()">
+        {{ 'cart.viewMenu' | transloco }}
+      </button>
     </app-empty-state>
   }
 
@@ -21,7 +23,9 @@
 
   @if (cartStore.items().length > 0) {
     <app-cart-summary [count]="cartStore.count()" [total]="cartStore.total()">
-      <button tuiButton type="button" size="l" (click)="goToCheckout()">Checkout</button>
+      <button tuiButton type="button" size="l" (click)="goToCheckout()">
+        {{ 'cart.checkout' | transloco }}
+      </button>
     </app-cart-summary>
   }
 </section>

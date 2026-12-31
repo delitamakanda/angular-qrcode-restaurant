@@ -1,0 +1,45 @@
+:host {
+  display: inline-block;
+}
+
+.language-switcher {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.125rem;
+  border: 1px solid var(--tui-border-normal, currentColor);
+  border-radius: 999px;
+}
+
+.language-switcher__option {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.language-switcher__option--selected {
+  background: var(--tui-background-accent-1, #1f2937);
+  color: var(--tui-text-primary-on-accent-1, #fff);
+}
+
+/* The radio covers the whole pill (so it is clickable) but stays invisible. */
+.language-switcher__input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.language-switcher__option:has(.language-switcher__input:focus-visible) {
+  outline: 2px solid var(--tui-border-focus, #2563eb);
+  outline-offset: 2px;
+}

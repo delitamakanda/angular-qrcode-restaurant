@@ -1,19 +1,19 @@
 <div class="phone-input">
   <select
     class="phone-input__country"
-    aria-label="Pays / indicatif"
+    [attr.aria-label]="'checkout.countryLabel' | transloco"
     [disabled]="disabled()"
     (change)="onCountryChange($event)"
     (blur)="onTouched()"
   >
     @for (option of countries; track option.code) {
       <option [value]="option.code" [selected]="option.code === country()">
-        {{ option.flag }} {{ option.name }} (+{{ option.dialCode }})
+        {{ option.flag }} {{ 'countries.' + option.code | transloco }} (+{{ option.dialCode }})
       </option>
     }
   </select>
   <tui-textfield class="phone-input__field">
-    <label tuiLabel [for]="inputId()">{{ label() }}</label>
+    <label tuiLabel [for]="inputId()">{{ label() ?? ('checkout.phone' | transloco) }}</label>
     <input
       tuiInput
       type="tel"

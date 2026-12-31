@@ -14,10 +14,11 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { TuiIcon, TuiInput, TuiLabel, TuiTextfield } from '@taiga-ui/core';
 import { SEARCH_DEBOUNCE_MS } from '@app/core/constants/timing.constants';
 import { map, of, switchMap, timer } from 'rxjs';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-product-search',
-  imports: [ReactiveFormsModule, TuiTextfield, TuiLabel, TuiIcon, TuiInput],
+  imports: [TranslocoPipe, ReactiveFormsModule, TuiTextfield, TuiLabel, TuiIcon, TuiInput],
   templateUrl: './product-search.html',
   styleUrl: './product-search.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

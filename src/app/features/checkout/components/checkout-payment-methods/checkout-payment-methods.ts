@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, forwardRef, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { PaymentMode } from '@app/core/models/checkout.model';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 interface PaymentOption {
   readonly value: PaymentMode;
-  readonly label: string;
+  readonly labelKey: string;
 }
 
 @Component({
+  imports: [TranslocoPipe],
   selector: 'app-checkout-payment-methods',
   templateUrl: './checkout-payment-methods.html',
   styleUrl: './checkout-payment-methods.css',
@@ -22,8 +24,8 @@ interface PaymentOption {
 })
 export class CheckoutPaymentMethods implements ControlValueAccessor {
   protected readonly options: readonly PaymentOption[] = [
-    { value: 'cash', label: 'Cash' },
-    { value: 'card', label: 'Visa/Mastercard' },
+    { value: 'cash', labelKey: 'checkout.cash' },
+    { value: 'card', labelKey: 'checkout.card' },
   ];
 
   protected readonly value = signal<PaymentMode>('cash');

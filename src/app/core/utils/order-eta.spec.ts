@@ -1,4 +1,8 @@
+import { TestBed } from '@angular/core/testing';
+import { I18nService, TranslateFn } from '@app/core/i18n/i18n.service';
 import { computeEta, formatMinutesLeft } from './order-eta';
+
+const t: TranslateFn = (key, params) => TestBed.inject(I18nService).t(key, params);
 
 const NOW = Date.parse('2026-04-09T18:30:00.000Z');
 
@@ -44,15 +48,15 @@ describe('computeEta', () => {
 
 describe('formatMinutesLeft', () => {
   it('formats remaining, imminent and late', () => {
-    expect(formatMinutesLeft(12)).toBe('in 12 min');
-    expect(formatMinutesLeft(0)).toBe('less than 1 min');
-    expect(formatMinutesLeft(-3)).toBe('3 min late');
+    expect(formatMinutesLeft(12, t)).toBe('in 12 min');
+    expect(formatMinutesLeft(0, t)).toBe('less than 1 min');
+    expect(formatMinutesLeft(-3, t)).toBe('3 min late');
   });
 
   it('handles the boundaries', () => {
-    expect(formatMinutesLeft(1)).toBe('in 1 min');
-    expect(formatMinutesLeft(59)).toBe('in 59 min');
-    expect(formatMinutesLeft(-1)).toBe('1 min late');
-    expect(formatMinutesLeft(-59)).toBe('59 min late');
+    expect(formatMinutesLeft(1, t)).toBe('in 1 min');
+    expect(formatMinutesLeft(59, t)).toBe('in 59 min');
+    expect(formatMinutesLeft(-1, t)).toBe('1 min late');
+    expect(formatMinutesLeft(-59, t)).toBe('59 min late');
   });
 });

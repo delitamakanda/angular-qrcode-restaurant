@@ -1,6 +1,6 @@
 <div class="checkout-customer-form__field">
   <tui-textfield>
-    <label tuiLabel for="name">Name</label>
+    <label tuiLabel for="name">{{ 'checkout.name' | transloco }}</label>
     <input
       tuiInput
       type="text"
@@ -17,7 +17,7 @@
   <app-phone-input
     [formControl]="phoneControl()"
     inputId="phone"
-    label="Phone number"
+    [label]="'checkout.phone' | transloco"
     [required]="true"
     [ariaInvalid]="phoneError() ? 'true' : 'false'"
     [ariaDescribedby]="phoneError() ? 'phone-error' : null"

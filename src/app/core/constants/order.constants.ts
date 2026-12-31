@@ -1,13 +1,19 @@
 import { OrderStatus } from '@app/core/models/order.model';
 
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  pending: 'Pending',
-  accepted: 'Accepted',
-  preparing: 'Preparing',
-  ready: 'Ready',
-  cancelled: 'Cancelled',
-  completed: 'Completed',
-};
+/** Every order status; its label lives under the `orderStatus.<status>` translation key. */
+export const ORDER_STATUS_LIST: readonly OrderStatus[] = [
+  'pending',
+  'accepted',
+  'preparing',
+  'ready',
+  'cancelled',
+  'completed',
+];
+
+/** Translation key of the label of an order status. */
+export function orderStatusKey(status: OrderStatus): string {
+  return `orderStatus.${status}`;
+}
 
 /** Statuses of an order that is still being handled. */
 export const IN_PROGRESS_ORDER_STATUSES: readonly OrderStatus[] = [

@@ -28,7 +28,7 @@ test('checkout shows the server validation errors and keeps the cart', async ({ 
   await addClassicMilkTea(page);
   await page.getByRole('button', { name: /View cart/ }).click();
   await page
-    .getByRole('dialog', { name: 'Panier' })
+    .getByRole('dialog', { name: 'Cart' })
     .getByRole('button', { name: 'Checkout' })
     .click();
 

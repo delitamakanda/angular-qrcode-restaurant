@@ -1,7 +1,10 @@
 <a
   class="order-history-item"
   [routerLink]="link()"
-  [attr.aria-label]="'Order ' + order().order_number + ', ' + order().status"
+  [attr.aria-label]="
+    'history.itemAria'
+      | transloco: { number: order().order_number, status: (order().status | orderStatusLabel) }
+  "
 >
   <span class="order-history-item__head">
     <span class="order-history-item__number">{{ order().order_number }}</span>
@@ -10,10 +13,12 @@
     </span>
   </span>
   <span class="order-history-item__meta">
-    {{ order().created_at | date: 'medium' }} · {{ modeLabel() }}
+    {{ order().created_at | date: 'medium' : undefined : locale() }} ·
+    {{ 'orderMode.' + order().mode | transloco }}
   </span>
   <span class="order-history-item__meta">
-    {{ itemCount() }} {{ itemCount() === 1 ? 'item' : 'items' }} ·
+    {{ itemCount() }}
+    {{ (itemCount() === 1 ? 'common.itemOne' : 'common.itemOther') | transloco }} ·
     <strong>{{ order().total | currencyFormat }}</strong>
   </span>
 </a>

@@ -9,7 +9,7 @@
       <img
         class="store-hero__logo"
         [ngSrc]="logo"
-        [alt]="'Logo ' + store().name"
+        [alt]="'welcome.logoAlt' | transloco: { name: store().name }"
         width="64"
         height="64"
       />
@@ -22,10 +22,12 @@
           [class.store-hero__status--open]="store().is_open"
           [class.store-hero__status--closed]="!store().is_open"
         >
-          {{ store().is_open ? 'Open' : 'Closed' }}
+          {{ (store().is_open ? 'header.open' : 'header.closed') | transloco }}
         </span>
         @if (store().estimated_wait_minutes; as wait) {
-          <span class="store-hero__wait">Estimated wait: {{ wait }} min</span>
+          <span class="store-hero__wait">{{
+            'welcome.estimatedWait' | transloco: { minutes: wait }
+          }}</span>
         }
       </p>
     </div>

@@ -14,7 +14,8 @@
       class="menu-item-card__favorite"
       [attr.aria-pressed]="isFavorite()"
       [attr.aria-label]="
-        (isFavorite() ? 'Remove from favorites: ' : 'Add to favorites: ') + item().name
+        (isFavorite() ? 'menu.card.removeFavorite' : 'menu.card.addFavorite')
+          | transloco: { name: item().name }
       "
       (click)="toggleFavorite()"
     >
@@ -42,17 +43,20 @@
       size="m"
       class="menu-item-card__button"
       [class.menu-item-card__button--added]="added()"
-      [attr.aria-label]="(added() ? 'Added to cart: ' : 'Add to cart: ') + item().name"
+      [attr.aria-label]="
+        (added() ? 'menu.card.addedAria' : 'menu.card.addToCartAria')
+          | transloco: { name: item().name }
+      "
       (click)="addToCart()"
       [disabled]="item().is_sold_out"
     >
       <span class="menu-item-card__labels">
         <span class="menu-item-card__label" [class.menu-item-card__label--hidden]="added()">
-          Add to cart
+          {{ 'menu.card.addToCart' | transloco }}
         </span>
         <span class="menu-item-card__label" [class.menu-item-card__label--hidden]="!added()">
           <tui-icon aria-hidden="true" icon="@tui.check" />
-          Added
+          {{ 'menu.card.added' | transloco }}
         </span>
       </span>
     </button>

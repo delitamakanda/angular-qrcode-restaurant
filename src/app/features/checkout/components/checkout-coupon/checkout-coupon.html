@@ -1,7 +1,7 @@
 <div class="coupon">
   <div class="coupon__row">
     <tui-textfield class="coupon__field">
-      <label tuiLabel for="coupon-code">Coupon code (optional)</label>
+      <label tuiLabel for="coupon-code">{{ 'checkout.couponCode' | transloco }}</label>
       <input
         #field
         tuiInput
@@ -18,7 +18,7 @@
     </tui-textfield>
     @if (appliedCode()) {
       <button tuiButton type="button" appearance="secondary" size="l" (click)="onRemove()">
-        Remove
+        {{ 'common.remove' | transloco }}
       </button>
     } @else {
       <button
@@ -29,13 +29,16 @@
         [attr.aria-busy]="pending()"
         (click)="onApply()"
       >
-        Apply
+        {{ 'common.apply' | transloco }}
       </button>
     }
   </div>
   @if (appliedCode(); as applied) {
     <p id="coupon-success" class="coupon__message coupon__message--success" role="status">
-      {{ applied }} applied: −{{ discount() | currencyFormat }}
+      {{
+        'checkout.couponApplied'
+          | transloco: { code: applied, amount: (discount() | currencyFormat) }
+      }}
     </p>
   }
   @if (error(); as message) {

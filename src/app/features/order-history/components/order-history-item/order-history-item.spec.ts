@@ -61,7 +61,7 @@ describe('OrderHistoryItem', () => {
   });
 
   it('has an accessible name readable out of context', () => {
-    expect(render(order({ status: 'ready' })).getAttribute('aria-label')).toBe('Order A001, ready');
+    expect(render(order({ status: 'ready' })).getAttribute('aria-label')).toBe('Order A001, Ready');
   });
 
   it.each(IN_PROGRESS_ORDER_STATUSES)(

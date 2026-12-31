@@ -1,7 +1,9 @@
 <fieldset class="modifier-group" [attr.aria-invalid]="invalid() ? 'true' : null">
   <legend class="modifier-group__legend">
     <span class="modifier-group__name">{{ group().name }}</span>
-    <span class="modifier-group__badge">{{ isRequired() ? 'Required' : 'Optional' }}</span>
+    <span class="modifier-group__badge">{{
+      (isRequired() ? 'customization.required' : 'customization.optional') | transloco
+    }}</span>
     @if (hint()) {
       <span class="modifier-group__hint">{{ hint() }}</span>
     }
@@ -24,17 +26,19 @@
       <span class="modifier-group__label">
         {{ option.name }}
         @if (!option.is_available) {
-          <span class="modifier-group__unavailable">(unavailable)</span>
+          <span class="modifier-group__unavailable">{{
+            'customization.unavailable' | transloco
+          }}</span>
         }
         @if (option.price_delta) {
           <span class="modifier-group__visually-hidden"
-            >, {{ deltaSpokenLabel(option.price_delta) }}</span
+            >, {{ deltaSpokenLabel(option.price_delta, translate, locale()) }}</span
           >
         }
       </span>
       @if (option.price_delta) {
         <span class="modifier-group__delta" aria-hidden="true">{{
-          deltaLabel(option.price_delta)
+          deltaLabel(option.price_delta, locale())
         }}</span>
       }
     </label>
@@ -46,7 +50,7 @@
   }
   @if (single() && !isRequired() && selected().length > 0) {
     <button type="button" class="modifier-group__clear" (click)="cleared.emit()">
-      Clear {{ group().name }}
+      {{ 'customization.clearGroup' | transloco: { name: group().name } }}
     </button>
   }
 </fieldset>

@@ -13,7 +13,7 @@
             </span>
             <span class="menu-availability__switch">
               <span class="menu-availability__state" aria-hidden="true">
-                {{ item.is_sold_out ? 'Sold out' : 'On sale' }}
+                {{ (item.is_sold_out ? 'admin.soldOut' : 'admin.onSale') | transloco }}
               </span>
               <input
                 type="checkbox"
@@ -22,7 +22,7 @@
                 [checked]="item.is_sold_out"
                 [disabled]="busyIds().has(item.id)"
                 [attr.aria-busy]="busyIds().has(item.id)"
-                [attr.aria-label]="item.name + ' en rupture'"
+                [attr.aria-label]="'admin.soldOutSwitch' | transloco: { name: item.name }"
                 (change)="toggle(item, $event)"
               />
             </span>

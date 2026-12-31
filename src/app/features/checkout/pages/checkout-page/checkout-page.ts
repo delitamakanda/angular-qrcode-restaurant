@@ -15,6 +15,7 @@ import { CartStore } from '../../../../state/cart.store';
 import { CheckoutStore } from '../../../../state/checkout.store';
 import { ShopStore } from '../../../../state/shop.store';
 import { OrderHistoryStore } from '../../../../state/order-history.store';
+import { I18nService } from '@app/core/i18n/i18n.service';
 import { NotificationService } from '../../../../core/services/notification.service';
 import { OrderApiService } from '../../../../core/api/order-api.service';
 import { PromotionApiService } from '../../../../core/api/promotion-api.service';
@@ -34,10 +35,12 @@ import { CheckoutCustomerForm } from '../../components/checkout-customer-form/ch
 import { OrderValidationError } from '../../../../core/models/order-validation-error.model';
 import { PaymentMode } from '../../../../core/models/checkout.model';
 import { CheckoutPaymentMethods } from '../../components/checkout-payment-methods/checkout-payment-methods';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-checkout-page',
   imports: [
+    TranslocoPipe,
     ReactiveFormsModule,
     CheckoutCustomerForm,
     CartSummary,
@@ -49,9 +52,12 @@ import { CheckoutPaymentMethods } from '../../components/checkout-payment-method
   styleUrl: './checkout-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [
-    tuiValidationErrorsProvider({
-      required: 'Required field',
-      server: (message: unknown) => String(message),
+    tuiValidationErrorsProvider(() => {
+      const i18n = inject(I18nService);
+      return {
+        required: computed(() => i18n.t('checkout.errors.required')),
+        server: (message: unknown) => String(message),
+      };
     }),
   ],
 })
@@ -67,6 +73,7 @@ export class CheckoutPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly notifications = inject(NotificationService);
+  private readonly i18n = inject(I18nService);
 
   readonly checkoutForm = this.fb.nonNullable.group({
     name: ['', [Validators.required]],
@@ -102,7 +109,7 @@ export class CheckoutPage {
       return;
     }
     if (!code) {
-      this.couponError.set('Enter a coupon code');
+      this.couponError.set(this.i18n.t('checkout.errors.couponEmpty'));
       return;
     }
     this.couponError.set(null);
@@ -113,12 +120,14 @@ export class CheckoutPage {
       );
       if (promotion) {
         this.cartStore.applyPromotion(promotion);
-        this.notifications.success(`Coupon ${promotion.code} applied`);
+        this.notifications.success(
+          this.i18n.t('checkout.toast.couponApplied', { code: promotion.code }),
+        );
       } else {
-        this.couponError.set('Invalid or expired coupon code');
+        this.couponError.set(this.i18n.t('checkout.errors.couponInvalid'));
       }
     } catch {
-      this.couponError.set('Could not check the coupon code, please try again');
+      this.couponError.set(this.i18n.t('checkout.errors.couponCheck'));
     } finally {
       this.couponPending.set(false);
     }
@@ -127,7 +136,7 @@ export class CheckoutPage {
   protected removeCoupon(): void {
     this.cartStore.applyPromotion(null);
     this.couponError.set(null);
-    this.notifications.info('Coupon removed');
+    this.notifications.info(this.i18n.t('checkout.toast.couponRemoved'));
   }
 
   async submitForm(): Promise<void> {
@@ -169,7 +178,9 @@ export class CheckoutPage {
       });
       this.cartStore.clearCart();
       this.checkoutStore.resetForm();
-      this.notifications.success(`Order ${order.order_number} placed`);
+      this.notifications.success(
+        this.i18n.t('checkout.toast.orderPlaced', { number: order.order_number }),
+      );
 
       await this.router.navigate(['../confirmation', order.id], {
         relativeTo: this.route,
@@ -199,7 +210,7 @@ export class CheckoutPage {
       }
     }
     if (errors.length === 0) {
-      summary.push('Your order could not be validated, please review it and try again.');
+      summary.push(this.i18n.t('checkout.errors.validation'));
     }
     this.serverErrors.set(summary);
     // The summary is rendered on the next change detection pass.

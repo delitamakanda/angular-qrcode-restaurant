@@ -1,10 +1,10 @@
 <div class="cart-row-wrapper">
-  <span class="cart-row-wrapper__action" aria-hidden="true">Remove</span>
+  <span class="cart-row-wrapper__action" aria-hidden="true">{{ 'common.remove' | transloco }}</span>
   <div class="cart-row" appSwipeAction (swiped)="remove.emit()">
     <div>
       <strong>{{ item().name }}</strong>
       <div>{{ item().quantity }} x {{ item().unit_base_price | currencyFormat }}</div>
-      <div>Total: {{ item().total_price | currencyFormat }}</div>
+      <div>{{ 'common.total' | transloco: { amount: (item().total_price | currencyFormat) } }}</div>
 
       <div class="cart-row__actions">
         <app-quantity-stepper
@@ -17,11 +17,11 @@
           type="button"
           appearance="secondary"
           size="s"
-          [attr.aria-label]="'Remove ' + item().name + ' from cart'"
+          [attr.aria-label]="'cart.removeItem' | transloco: { name: item().name }"
           data-cart-remove
           (click)="remove.emit()"
         >
-          Remove
+          {{ 'common.remove' | transloco }}
         </button>
       </div>
     </div>

@@ -1,33 +1,33 @@
 <section class="order-tracking-page">
   @if (loading()) {
-    <p role="status" aria-live="polite">Loading your order…</p>
+    <p role="status" aria-live="polite">{{ 'common.loadingOrder' | transloco }}</p>
   }
   @if (failed()) {
     <app-empty-state
-      title="Order not found"
-      description="We could not load this order. Check your connection and try again."
+      [title]="'tracking.notFoundTitle' | transloco"
+      [description]="'tracking.notFoundDescription' | transloco"
       icon="@tui.circle-alert"
     >
       <div class="order-tracking-page__actions">
         <button tuiButton type="button" appearance="primary" size="l" (click)="retry()">
-          Retry
+          {{ 'common.retry' | transloco }}
         </button>
         <a tuiButton appearance="secondary" size="l" [routerLink]="['../../menu']">
-          Back to Menu
+          {{ 'common.backToMenu' | transloco }}
         </a>
       </div>
     </app-empty-state>
   }
   @if (order(); as currentOrder) {
-    <h1>Order tracking</h1>
+    <h1>{{ 'tracking.title' | transloco }}</h1>
     <app-order-status-timeline [status]="currentOrder.status" />
     <dl class="order-tracking-page__details">
       <div>
-        <dt>Order Number</dt>
+        <dt>{{ 'order.number' | transloco }}</dt>
         <dd class="order-tracking-page__number">{{ displayNumber() }}</dd>
       </div>
       <div>
-        <dt>Status</dt>
+        <dt>{{ 'order.status' | transloco }}</dt>
         <dd class="order-tracking-page__status">
           <span role="status" aria-live="polite">{{ statusLabel() }}</span>
           <app-order-live-banner [status]="currentOrder.status" />
@@ -35,17 +35,17 @@
       </div>
       @if (currentOrder.created_at) {
         <div>
-          <dt>Placed</dt>
-          <dd>{{ currentOrder.created_at | date: 'medium' }}</dd>
+          <dt>{{ 'tracking.placed' | transloco }}</dt>
+          <dd>{{ currentOrder.created_at | date: 'medium' : undefined : locale() }}</dd>
         </div>
       }
       @if (etaView(); as view) {
         <div>
-          <dt>Estimated Time</dt>
+          <dt>{{ 'order.estimatedTime' | transloco }}</dt>
           <dd class="order-tracking-page__eta">
             @if (view.target) {
               <time [attr.datetime]="view.target.toISOString()">{{
-                view.target | date: 'shortTime'
+                view.target | date: 'shortTime' : undefined : locale()
               }}</time>
             }
             <span
@@ -54,24 +54,26 @@
               >{{ view.text }}</span
             >
             <span class="order-tracking-page__visually-hidden" role="status">{{
-              view.late ? 'Your order is running late' : ''
+              view.late ? ('tracking.runningLate' | transloco) : ''
             }}</span>
           </dd>
         </div>
       }
       @if (currentOrder.total !== undefined && currentOrder.total !== null) {
         <div>
-          <dt>Total</dt>
+          <dt>{{ 'order.total' | transloco }}</dt>
           <dd>{{ currentOrder.total | currencyFormat }}</dd>
         </div>
       }
     </dl>
     @if (currentOrder.note; as note) {
-      <section class="order-tracking-page__note" aria-label="Note">
-        <h2 class="order-tracking-page__note-title">Note</h2>
+      <section class="order-tracking-page__note" [attr.aria-label]="'common.note' | transloco">
+        <h2 class="order-tracking-page__note-title">{{ 'common.note' | transloco }}</h2>
         <p>{{ note }}</p>
       </section>
     }
-    <a tuiButton appearance="secondary" size="l" [routerLink]="['../../menu']">Back to Menu</a>
+    <a tuiButton appearance="secondary" size="l" [routerLink]="['../../menu']">{{
+      'common.backToMenu' | transloco
+    }}</a>
   }
 </section>

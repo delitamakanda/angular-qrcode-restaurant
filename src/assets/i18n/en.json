@@ -1,0 +1,261 @@
+{
+  "common": {
+    "remove": "Remove",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "close": "Close",
+    "clear": "Clear",
+    "apply": "Apply",
+    "backToMenu": "Back to Menu",
+    "backToSettings": "Back to settings",
+    "backToHome": "Back to home",
+    "note": "Note",
+    "total": "Total: {{amount}}",
+    "itemOne": "item",
+    "itemOther": "items",
+    "loadingMenu": "Loading menu…",
+    "loadingOrder": "Loading your order…",
+    "loading": "Loading..."
+  },
+  "language": {
+    "title": "Language"
+  },
+  "orderMode": {
+    "label": "Order mode",
+    "dine_in": "Dine in",
+    "take_away": "Take away",
+    "delivery": "Delivery"
+  },
+  "orderStatus": {
+    "pending": "Pending",
+    "accepted": "Accepted",
+    "preparing": "Preparing",
+    "ready": "Ready",
+    "cancelled": "Cancelled",
+    "completed": "Completed"
+  },
+  "header": {
+    "store": "Store",
+    "open": "Open",
+    "closed": "Closed",
+    "home": "Home",
+    "settings": "Settings",
+    "installApp": "Install app",
+    "reloadPage": "Reload page"
+  },
+  "splash": {
+    "logoAlt": "QR Code Restaurant",
+    "loading": "Loading"
+  },
+  "welcome": {
+    "closedMessage": "This restaurant is currently closed. Ordering is unavailable for now.",
+    "selectMode": "Select your order mode",
+    "restaurant": "Restaurant",
+    "logoAlt": "Logo {{name}}",
+    "estimatedWait": "Estimated wait: {{minutes}} min"
+  },
+  "promo": {
+    "bannerLabel": "Promotional offer",
+    "use": "Use the code",
+    "copy": "Copy code",
+    "copied": "Copied",
+    "codeCopied": "Code copied"
+  },
+  "profile": {
+    "title": "Profile"
+  },
+  "cart": {
+    "title": "Cart",
+    "emptyTitle": "Your cart is empty",
+    "emptyDescription": "Add products from the menu.",
+    "viewMenu": "View menu",
+    "checkout": "Checkout",
+    "removeItem": "Remove {{name}} from cart",
+    "summaryLabel": "Order summary",
+    "viewCart": "View cart"
+  },
+  "quantity": {
+    "decrease": "Decrease quantity of {{name}}",
+    "increase": "Increase quantity of {{name}}"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "errorsTitle": "Your order could not be placed. Please fix:",
+    "couponCode": "Coupon code (optional)",
+    "couponApplied": "{{code}} applied: −{{amount}}",
+    "name": "Name",
+    "phone": "Phone number",
+    "countryLabel": "Country / dial code",
+    "paymentMethod": "Payment method",
+    "cash": "Cash",
+    "card": "Visa/Mastercard",
+    "orderNote": "Order note (optional)",
+    "noteCount": "{{count}}/{{max}} characters",
+    "submit": "Submit",
+    "errors": {
+      "required": "Required field",
+      "phoneRequired": "Phone number is required",
+      "phoneInvalid": "Enter a valid phone number, e.g. +33606787045",
+      "couponEmpty": "Enter a coupon code",
+      "couponInvalid": "Invalid or expired coupon code",
+      "couponCheck": "Could not check the coupon code, please try again",
+      "validation": "Your order could not be validated, please review it and try again."
+    },
+    "toast": {
+      "couponApplied": "Coupon {{code}} applied",
+      "couponRemoved": "Coupon removed",
+      "orderPlaced": "Order {{number}} placed"
+    }
+  },
+  "countries": {
+    "FR": "France",
+    "BE": "Belgium",
+    "CH": "Switzerland",
+    "GB": "United Kingdom",
+    "DE": "Germany",
+    "ES": "Spain",
+    "IT": "Italy",
+    "US": "United States",
+    "CA": "Canada",
+    "TW": "Taiwan"
+  },
+  "menu": {
+    "searchLabel": "Search a product",
+    "categoriesNav": "Menu categories",
+    "noResultsFor": "No results for “{{term}}”",
+    "clearSearch": "Clear search",
+    "resultsNone": "No results",
+    "resultsOne": "{{count}} result",
+    "resultsOther": "{{count}} results",
+    "addedToCart": "{{name}} added to cart",
+    "card": {
+      "addToCart": "Add to cart",
+      "added": "Added",
+      "addToCartAria": "Add to cart: {{name}}",
+      "addedAria": "Added to cart: {{name}}",
+      "addFavorite": "Add to favorites: {{name}}",
+      "removeFavorite": "Remove from favorites: {{name}}",
+      "favoriteAdded": "Added to favorites",
+      "favoriteRemoved": "Removed from favorites"
+    },
+    "badge": {
+      "popular": "Popular",
+      "new": "New",
+      "soldOut": "Sold out"
+    }
+  },
+  "customization": {
+    "loading": "Loading options…",
+    "loadError": "We could not load the options for this product.",
+    "basePrice": "Base price: {{amount}}",
+    "add": "Add · {{amount}}",
+    "required": "Required",
+    "optional": "Optional",
+    "unavailable": "(unavailable)",
+    "clearGroup": "Clear {{name}}",
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "E.g. no straw",
+    "ruleUpTo": "Choose up to {{max}}",
+    "ruleExactly": "Choose exactly {{max}}",
+    "ruleRange": "Choose {{min}} to {{max}}",
+    "maxReached": "Maximum of {{max}} reached",
+    "missingOne": "Choose at least {{count}} option for {{name}} ({{selected}} selected).",
+    "missingOther": "Choose at least {{count}} options for {{name}} ({{selected}} selected).",
+    "deltaPlus": "plus {{amount}}",
+    "deltaMinus": "minus {{amount}}"
+  },
+  "order": {
+    "number": "Order Number",
+    "status": "Status",
+    "mode": "Mode",
+    "estimatedTime": "Estimated Time",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "fees": "Fees",
+    "total": "Total",
+    "confirmationLabel": "Order Confirmation",
+    "confirmed": "Order Confirmed",
+    "loadFailed": "Order not found or network error. Please try again later.",
+    "track": "Track My Order"
+  },
+  "tracking": {
+    "title": "Order tracking",
+    "notFoundTitle": "Order not found",
+    "notFoundDescription": "We could not load this order. Check your connection and try again.",
+    "placed": "Placed",
+    "runningLate": "Your order is running late",
+    "progress": "Order progress",
+    "stateDone": "Completed",
+    "stateCurrent": "Current",
+    "stateUpcoming": "Upcoming",
+    "stateError": "Cancelled",
+    "live": "Live",
+    "etaIn": "in {{minutes}} min",
+    "etaLate": "{{minutes}} min late",
+    "etaSoon": "less than 1 min",
+    "loadFailed": "Order not found or network error."
+  },
+  "history": {
+    "title": "My orders",
+    "loading": "Loading your orders…",
+    "loadError": "We could not load your orders. Check your connection and try again.",
+    "emptyTitle": "No orders yet",
+    "browseMenu": "Browse the menu",
+    "confirmClear": "Clear your order history on this device?",
+    "clearHistory": "Clear history",
+    "cleared": "Order history cleared",
+    "itemAria": "Order {{number}}, {{status}}",
+    "unavailableTitle": "Details unavailable",
+    "unavailableMeta": "Order {{id}} · {{date}}",
+    "unavailableRemove": "Remove order {{id}} from history"
+  },
+  "admin": {
+    "backToDashboard": "Back to dashboard",
+    "dashboardTitle": "Dashboard",
+    "manageMenu": "Manage menu availability",
+    "loadingOrders": "Loading orders…",
+    "ordersError": "We could not load the orders. Check your connection and try again.",
+    "noOrders": "No orders",
+    "keyFigures": "Key figures",
+    "kpiOrders": "Orders",
+    "kpiRevenue": "Revenue",
+    "kpiAverage": "Average basket",
+    "kpiInProgress": "In progress",
+    "ordersByStatus": "Orders by status",
+    "latestOrders": "Latest orders",
+    "menuTitle": "Menu availability",
+    "menuError": "We could not load the menu. Check your connection and try again.",
+    "noProducts": "No products",
+    "soldOut": "Sold out",
+    "onSale": "On sale",
+    "soldOutSwitch": "{{name}} sold out",
+    "cancelOrderAria": "Order {{number}}: cancel",
+    "markOrderAria": "Order {{number}}: mark as {{status}}",
+    "markOrder": "Mark as {{status}}",
+    "itemReadOnly": "{{name}} is read-only: you are not allowed to change its availability.",
+    "itemUpdateFailed": "Could not update {{name}}. Try again.",
+    "itemSoldOutAnnouncement": "{{name}}: marked as sold out",
+    "itemOnSaleAnnouncement": "{{name}}: back on sale",
+    "menuLoadFailed": "Could not load the menu.",
+    "orderReadOnly": "Order {{number}} is read-only: you are not allowed to change its status.",
+    "orderConflict": "Order {{number}} can no longer be changed this way. Reload the list.",
+    "orderUpdateFailed": "Could not update order {{number}}. Try again.",
+    "orderStatusAnnouncement": "Order {{number}}: {{status}}",
+    "ordersLoadFailed": "Could not load the orders."
+  },
+  "settings": {
+    "title": "Settings",
+    "adminDashboard": "Admin dashboard",
+    "appearance": "Appearance",
+    "themeSystem": "System",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "about": "About",
+    "version": "Version",
+    "restaurant": "Restaurant"
+  },
+  "errors": {
+    "notFound": "Page not found.",
+    "generic": "An error occurred, please try again."
+  }
+}

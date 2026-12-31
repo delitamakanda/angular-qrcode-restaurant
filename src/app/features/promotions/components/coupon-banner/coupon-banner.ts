@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
 import { TuiButton } from '@taiga-ui/core';
 import { Promotion } from '@app/core/models/promotion.model';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
   selector: 'app-coupon-banner',
-  imports: [TuiButton],
+  imports: [TranslocoPipe, TuiButton],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './coupon-banner.html',
   styleUrl: './coupon-banner.css',

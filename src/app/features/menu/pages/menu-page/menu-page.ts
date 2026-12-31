@@ -23,19 +23,28 @@ import { map, EMPTY } from 'rxjs';
 import { MenuCategorySelection } from '@app/features/menu/components/menu-category-selection/menu-category-selection';
 import { ProductSearch } from '@app/features/menu/components/product-search/product-search';
 import { ProductCustomizationService } from '@app/features/product-customization/services/product-customization.service';
+import { I18nService } from '@app/core/i18n/i18n.service';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 const ANCHOR_PREFIX = 'category-';
 /** How long a card keeps its "Added" state. */
 
 @Component({
   selector: 'app-menu-page',
-  imports: [MenuItemCard, MenuItemCardSkeleton, MenuCategorySelection, ProductSearch],
+  imports: [
+    TranslocoPipe,
+    MenuItemCard,
+    MenuItemCardSkeleton,
+    MenuCategorySelection,
+    ProductSearch,
+  ],
   templateUrl: './menu-page.html',
   styleUrl: './menu-page.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MenuPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly i18n = inject(I18nService);
   private readonly shopStore = inject(ShopStore);
   private readonly location = inject(Location);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -79,7 +88,10 @@ export class MenuPage {
       return '';
     }
     const count = this.menuStore.filteredItems().length;
-    return count === 0 ? 'No results' : `${String(count)} ${count === 1 ? 'result' : 'results'}`;
+    if (count === 0) {
+      return this.i18n.t('menu.resultsNone');
+    }
+    return this.i18n.t(count === 1 ? 'menu.resultsOne' : 'menu.resultsOther', { count });
   });
 
   /** Id of the card currently showing its "Added" confirmation. */
@@ -126,7 +138,7 @@ export class MenuPage {
   private confirmAdded(item: MenuItem): void {
     clearTimeout(this.addedTimer);
     this.addedId.set(item.id);
-    this.addedAnnouncement.set(`${item.name} added to cart`);
+    this.addedAnnouncement.set(this.i18n.t('menu.addedToCart', { name: item.name }));
     this.addedTimer = setTimeout(() => {
       this.addedId.set(null);
       this.addedAnnouncement.set('');

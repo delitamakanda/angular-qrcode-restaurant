@@ -34,6 +34,8 @@ import {
   toggleOption,
   totalPrice,
 } from '../../utils/customization-price';
+import { I18nService } from '@app/core/i18n/i18n.service';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 export type ProductCustomizationResult = 'added' | undefined;
 
@@ -42,6 +44,7 @@ type LoadState = 'loading' | 'error' | 'ready';
 @Component({
   selector: 'app-product-customization-dialog',
   imports: [
+    TranslocoPipe,
     CurrencyFormatPipe,
     ImgFallbackDirective,
     ModifierGroup,
@@ -60,6 +63,7 @@ export class ProductCustomizationDialog {
   private readonly menuApi = inject(MenuApiService);
   private readonly cartStore = inject(CartStore);
   private readonly notifications = inject(NotificationService);
+  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly placeholder = '/images/placeholder-food.svg';
@@ -95,7 +99,11 @@ export class ProductCustomizationDialog {
     }
     const count = minSelect(first);
     const selected = this.selection()[first.id]?.length ?? 0;
-    return `Choose at least ${String(count)} option${count > 1 ? 's' : ''} for ${first.name} (${String(selected)} selected).`;
+    return this.i18n.t(count > 1 ? 'customization.missingOther' : 'customization.missingOne', {
+      count,
+      name: first.name,
+      selected,
+    });
   });
 
   constructor() {
@@ -164,7 +172,7 @@ export class ProductCustomizationDialog {
     this.cartStore.addToCart(
       buildCartItem(product, options, quantity, this.form.controls.note.value),
     );
-    this.notifications.success(`${product.name} added to cart`);
+    this.notifications.success(this.i18n.t('menu.addedToCart', { name: product.name }));
     this.context.completeWith('added');
   }
 }

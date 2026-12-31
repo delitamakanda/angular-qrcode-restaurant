@@ -32,7 +32,7 @@ describe('MenuCategorySelection', () => {
     const { el, buttons } = await render();
 
     expect(buttons.map((b) => b.textContent.trim())).toEqual(['Tea', 'Snacks']);
-    expect(el.querySelector('nav')?.getAttribute('aria-label')).toBe('Catégories du menu');
+    expect(el.querySelector('nav')?.getAttribute('aria-label')).toBe('Menu categories');
   });
 
   it('sets aria-current only on the active chip', async () => {

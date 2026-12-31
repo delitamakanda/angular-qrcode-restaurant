@@ -1,4 +1,4 @@
-<div class="order-mode-selector" role="group" aria-label="Order mode">
+<div class="order-mode-selector" role="group" [attr.aria-label]="'orderMode.label' | transloco">
   @for (mode of modes(); track mode) {
     <button
       tuiButton
@@ -11,7 +11,7 @@
       (click)="modeSelected.emit(mode)"
     >
       <tui-icon [icon]="options[mode].icon" />
-      {{ options[mode].label }}
+      {{ 'orderMode.' + mode | transloco }}
     </button>
   }
 </div>

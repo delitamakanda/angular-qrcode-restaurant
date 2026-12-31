@@ -2,12 +2,14 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { OrderApiService } from '@app/core/api/order-api.service';
 import { TrackingApiService } from '@app/core/api/tracking-api.service';
+import { I18nService } from '@app/core/i18n/i18n.service';
 import { Order } from '@app/core/models/order.model';
 
 @Injectable({ providedIn: 'root' })
 export class OrderTrackingStore {
   private readonly orderApi = inject(OrderApiService);
   private readonly trackingApi = inject(TrackingApiService);
+  private readonly i18n = inject(I18nService);
 
   private readonly _order = signal<Order | null>(null);
   private readonly _loading = signal(false);
@@ -35,7 +37,7 @@ export class OrderTrackingStore {
       },
       error: () => {
         if (currentRequest !== this.requestId) return;
-        this._error.set('Order not found or network error.');
+        this._error.set(this.i18n.t('tracking.loadFailed'));
         this._loading.set(false);
       },
     });

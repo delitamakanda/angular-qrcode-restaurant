@@ -8,8 +8,10 @@ import {
   viewChildren,
 } from '@angular/core';
 import { MenuCategory } from '@app/core/models/menu-item.model';
+import { TranslocoPipe } from '@jsverse/transloco';
 
 @Component({
+  imports: [TranslocoPipe],
   selector: 'app-menu-category-selection',
   templateUrl: './menu-category-selection.html',
   styleUrl: './menu-category-selection.css',

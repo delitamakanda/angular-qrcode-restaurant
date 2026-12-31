@@ -1,7 +1,7 @@
 <ol
   class="order-status-timeline"
   [class.order-status-timeline_animated]="animated()"
-  aria-label="Order progress"
+  [attr.aria-label]="'tracking.progress' | transloco"
 >
   @for (step of steps(); track step.status) {
     <li

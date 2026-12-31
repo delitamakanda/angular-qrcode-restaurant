@@ -1,8 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import {
-  IN_PROGRESS_ORDER_STATUSES,
-  ORDER_STATUS_LABELS,
-} from '@app/core/constants/order.constants';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { IN_PROGRESS_ORDER_STATUSES, orderStatusKey } from '@app/core/constants/order.constants';
+import { I18nService } from '@app/core/i18n/i18n.service';
 import { OrderStatus } from '@app/core/models/order.model';
 
 @Component({
@@ -20,7 +18,8 @@ export class OrderLiveBanner {
   protected readonly isLive = computed(() =>
     IN_PROGRESS_ORDER_STATUSES.includes(this.effectiveStatus()),
   );
+  private readonly i18n = inject(I18nService);
   protected readonly label = computed(() =>
-    this.isLive() ? 'Live' : ORDER_STATUS_LABELS[this.effectiveStatus()],
+    this.i18n.t(this.isLive() ? 'tracking.live' : orderStatusKey(this.effectiveStatus())),
   );
 }

@@ -1,3 +1,4 @@
+import { TranslateFn } from '@app/core/i18n/i18n.service';
 import { Order } from '@app/core/models/order.model';
 
 export interface OrderEta {
@@ -32,8 +33,8 @@ export function computeEta(
   return { target, minutesLeft: Math.trunc((target.getTime() - now) / MS_PER_MINUTE) };
 }
 
-export function formatMinutesLeft(minutesLeft: number): string {
-  if (minutesLeft >= 1) return `in ${String(minutesLeft)} min`;
-  if (minutesLeft <= -1) return `${String(-minutesLeft)} min late`;
-  return 'less than 1 min';
+export function formatMinutesLeft(minutesLeft: number, t: TranslateFn): string {
+  if (minutesLeft >= 1) return t('tracking.etaIn', { minutes: minutesLeft });
+  if (minutesLeft <= -1) return t('tracking.etaLate', { minutes: -minutesLeft });
+  return t('tracking.etaSoon');
 }

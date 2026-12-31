@@ -14,9 +14,9 @@
         [class.bottom-cart-bar__count--pop-b]="pop() === 'b'"
         >{{ count() }}</span
       >
-      {{ count() === 1 ? 'item' : 'items' }}
+      {{ (count() === 1 ? 'common.itemOne' : 'common.itemOther') | transloco }}
     </span>
-    <span>View cart</span>
+    <span>{{ 'cart.viewCart' | transloco }}</span>
     <strong>{{ total() | currencyFormat }}</strong>
   </button>
 }
