@@ -233,4 +233,39 @@ describe('POST /api/orders validation', () => {
       expect(n(second)).toBe(n(first) + 1);
     });
   });
+
+  describe('sold-out menu item toggled by the admin', () => {
+    const toggle = (is_sold_out: boolean) =>
+      handleRequest(
+        new Request('https://x.test/api/menus/item-classic-milk-tea', {
+          method: 'PATCH',
+          body: JSON.stringify({ is_sold_out }),
+        }),
+      );
+    afterEach(() => toggle(false));
+
+    it('refuses an order (422) containing an item marked sold out after the cart was filled', async () => {
+      await toggle(true);
+      const response = await handleRequest(
+        new Request('https://x.test/api/orders', {
+          method: 'POST',
+          body: JSON.stringify(payload()),
+        }),
+      );
+      expect(response.status).toBe(422);
+      expect(JSON.stringify(await response.json())).toContain('Menu item is sold out');
+    });
+
+    it('accepts the order again once the item is back on sale', async () => {
+      await toggle(true);
+      await toggle(false);
+      const response = await handleRequest(
+        new Request('https://x.test/api/orders', {
+          method: 'POST',
+          body: JSON.stringify(payload()),
+        }),
+      );
+      expect(response.status).toBe(201);
+    });
+  });
 });

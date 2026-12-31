@@ -376,4 +376,54 @@ describe('Cloudflare Function parity with db.json', () => {
       expect((await patch(repository, 'unknown', '{"status":"ready"}')).status).toBe(404);
     });
   });
+
+  describe('PATCH /menus/:id', () => {
+    const item = db.menus.find((m) => m.store_id === 'demo' && !m.is_sold_out) ?? db.menus[0];
+    const env = { ORDER_STATUS_TOKEN: 's3cret' };
+    const patch = (id: string, body: unknown, token = 's3cret') =>
+      new Request(`https://example.test/api/menus/${id}`, {
+        method: 'PATCH',
+        headers: { authorization: `Bearer ${token}` },
+        body: typeof body === 'string' ? body : JSON.stringify(body),
+      });
+
+    afterEach(async () => {
+      await handleRequest(patch(item.id, { is_sold_out: item.is_sold_out }, ''));
+    });
+
+    it('updates is_sold_out, then GET /menus and GET /menus/:id return it', async () => {
+      const response = await handleRequest(patch(item.id, { is_sold_out: true }), env);
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ ...item, is_sold_out: true });
+      expect(await get(`/menus/${item.id}`)).toEqual({
+        status: 200,
+        body: { ...item, is_sold_out: true },
+      });
+      const list = (await get(`/menus?store_id=${item.store_id}`)).body as { id: string }[];
+      expect(list.find((m) => m.id === item.id)).toMatchObject({ is_sold_out: true });
+    });
+
+    it('rejects other fields or types (400) and unknown ids (404)', async () => {
+      expect((await handleRequest(patch(item.id, { base_price: 1 }), env)).status).toBe(400);
+      expect(
+        (await handleRequest(patch(item.id, { is_sold_out: true, base_price: 1 }), env)).status,
+      ).toBe(400);
+      expect((await handleRequest(patch(item.id, { is_sold_out: 'yes' }), env)).status).toBe(400);
+      expect((await handleRequest(patch(item.id, 'nope'), env)).status).toBe(400);
+      expect((await handleRequest(patch('unknown', { is_sold_out: true }), env)).status).toBe(404);
+      expect(await get(`/menus/${item.id}`)).toEqual({ status: 200, body: item });
+    });
+
+    it('refuses writes without a valid credential in deployment', async () => {
+      const body = { is_sold_out: true };
+      expect((await handleRequest(patch(item.id, body, 'nope'), env)).status).toBe(401);
+      expect(
+        (
+          await handleRequest(patch(item.id, body), {
+            ORDER_ROOM: { idFromName: String, get: vi.fn() },
+          })
+        ).status,
+      ).toBe(403);
+    });
+  });
 });

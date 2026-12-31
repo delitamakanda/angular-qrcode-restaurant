@@ -65,6 +65,13 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'admin/menu',
+        loadComponent: () =>
+          import('./features/admin/pages/admin-menu-page/admin-menu-page').then(
+            (m) => m.AdminMenuPage,
+          ),
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/pages/settings-page/settings-page').then(

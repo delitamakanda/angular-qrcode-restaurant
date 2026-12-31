@@ -79,3 +79,45 @@ test('admin keeps the previous status and announces an error when the write is r
   await expect(page.getByRole('alert')).toContainText('read-only');
   await expect(page.getByRole('button', { name: 'Order D-1: mark as accepted' })).toBeEnabled();
 });
+
+const menuItem = (id: string, name: string, is_sold_out: boolean) => ({
+  id,
+  store_id: 'demo',
+  category_id: 'cat-tea',
+  name,
+  base_price: 4.5,
+  is_sold_out,
+  mode_availability: { dine_in: true, take_away: true, delivery: true },
+});
+
+test('admin can mark a product as sold out and sees the error when the write is refused', async ({
+  page,
+}) => {
+  let tea = menuItem('item-tea', 'Jasmine tea', false);
+  let refuse = false;
+  await page.route(/\/categories\?store_id=demo/, (route) =>
+    route.fulfill({ json: [{ id: 'cat-tea', name: 'Teas', sort_order: 1 }] }),
+  );
+  await page.route(/\/menus\?store_id=demo$/, (route) => route.fulfill({ json: [tea] }));
+  await page.route(/\/menus\/item-tea$/, (route) => {
+    if (refuse) {
+      return route.fulfill({ status: 403, json: { message: 'Order updates are disabled' } });
+    }
+    tea = { ...tea, ...(route.request().postDataJSON() as { is_sold_out: boolean }) };
+    return route.fulfill({ json: tea });
+  });
+  await page.goto('/store/demo/admin/menu');
+
+  const toggle = page.getByRole('switch', { name: 'Jasmine tea en rupture' });
+  await expect(page.getByRole('heading', { level: 3, name: 'Teas' })).toBeVisible({
+    timeout: 15000,
+  });
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+
+  refuse = true;
+  await toggle.click();
+  await expect(page.getByRole('alert')).toContainText('read-only');
+  await expect(toggle).toBeChecked();
+});
