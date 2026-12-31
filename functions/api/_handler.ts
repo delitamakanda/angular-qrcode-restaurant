@@ -29,6 +29,16 @@ const pick = (source: Record<string, unknown>, keys: string[]): Record<string, u
 const seedOrders = db.orders as unknown as Row[];
 const fallbackRepository = createMemoryOrderRepository(seedOrders);
 
+// Sold-out overrides written by `PATCH /menus/:id`. In memory only (lost on restart/redeploy,
+// like the demo data itself); every read of `menus` and the order validation go through
+// `menuRows()` so they always see the same data.
+const soldOutOverrides = new Map<string, boolean>();
+
+const menuRows = (): Row[] =>
+  (db.menus as unknown as Row[]).map((menu) =>
+    soldOutOverrides.has(menu.id) ? { ...menu, is_sold_out: soldOutOverrides.get(menu.id) } : menu,
+  );
+
 const collections = {
   stores: db.stores,
   categories: db.categories,
@@ -96,7 +106,10 @@ const createOrder = async (request: Request, repository: OrderRepository): Promi
   if (Array.isArray(rawItems) && rawItems.length > MAX_ITEMS) {
     return badRequest('Invalid order payload');
   }
-  const { errors, totals } = validateOrderPayload(parsed, db as unknown as ValidationDb);
+  const { errors, totals } = validateOrderPayload(parsed, {
+    ...db,
+    menus: menuRows(),
+  } as unknown as ValidationDb);
   if (errors.length > 0 || !totals) {
     return json({ message: 'Validation failed', errors }, 422);
   }
@@ -275,6 +288,37 @@ const updateOrderStatus = async (
   return changeStatus(env, repository, id, parsed.status);
 };
 
+// `PATCH /menus/:id`: only the boolean `is_sold_out` can be written (allow-list), same
+// authentication as the order status. Answers with the whole menu item, like json-server.
+const updateMenuItem = async (request: Request, env: Env, id: string): Promise<Response> => {
+  const denied = authorizeWrite(request, env);
+  if (denied) {
+    return denied;
+  }
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) {
+    return badRequest('Payload too large');
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return badRequest('Invalid JSON');
+  }
+  if (
+    !isRecord(parsed) ||
+    Object.keys(parsed).length !== 1 ||
+    typeof parsed['is_sold_out'] !== 'boolean'
+  ) {
+    return badRequest('Only a boolean "is_sold_out" can be updated');
+  }
+  if (!menuRows().some((menu) => menu.id === id)) {
+    return notFound();
+  }
+  soldOutOverrides.set(id, parsed['is_sold_out']);
+  return json(menuRows().find((menu) => menu.id === id));
+};
+
 /** `env` is the Pages Function environment, or directly an `OrderRepository` (tests). */
 export const handleRequest = async (
   request: Request,
@@ -304,7 +348,12 @@ export const handleRequest = async (
       const order = await repository.get(id);
       return order ? json(order) : notFound();
     }
-    const rows = resource === 'orders' ? await repository.list() : collections[resource];
+    const rows =
+      resource === 'orders'
+        ? await repository.list()
+        : resource === 'menus'
+          ? menuRows()
+          : collections[resource];
     if (id) {
       const row = rows.find((entry) => entry.id === id);
       return row ? json(row) : notFound();
@@ -314,6 +363,10 @@ export const handleRequest = async (
 
   if (request.method === 'PATCH' && resource === 'orders' && id) {
     return updateOrderStatus(request, 'create' in env ? {} : env, repository, id);
+  }
+
+  if (request.method === 'PATCH' && resource === 'menus' && id) {
+    return updateMenuItem(request, 'create' in env ? {} : env, id);
   }
 
   if (request.method === 'POST' && resource === 'orders') {
